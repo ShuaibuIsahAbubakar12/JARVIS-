@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#030912">
+  <meta name="description" content="JARVIS — your personal AI assistant">
+  <link rel="manifest" href="/manifest.json">
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/styles.css">
+  <title>JARVIS — AI Assistant</title>
+</head>
+<body>
+  <div class="ambient ambient-one"></div><div class="ambient ambient-two"></div>
+  <header class="topbar">
+    <div class="brand"><span class="brand-mark">J</span><div><strong>JARVIS</strong><small>PERSONAL AI SYSTEM</small></div></div>
+    <div class="top-info"><span class="status-dot"></span><span id="connection">SYSTEM ONLINE</span><time id="clock">--:--</time></div>
+  </header>
+
+  <main class="layout">
+    <section class="hero">
+      <div class="eyebrow"><span></span> PERSONAL INTELLIGENCE INTERFACE</div>
+      <div class="reactor idle" id="reactor" aria-label="JARVIS status: idle">
+        <div class="orbit orbit-a"></div><div class="orbit orbit-b"></div><div class="orbit orbit-c"></div>
+        <div class="orbit-core"><div class="core-glow"></div><span class="mic-symbol">⌁</span></div>
+        <div class="reactor-label" id="reactorState">STANDBY</div>
+      </div>
+      <h1 id="greeting">At your service.</h1>
+      <p class="subtitle" id="subtitle">Your personal AI assistant is ready.</p>
+      <button class="activate" id="voiceButton"><span class="mic-small">⌁</span><span id="voiceButtonText">ACTIVATE VOICE</span></button>
+      <p class="voice-note" id="voiceNote">Voice availability depends on your browser and device.</p>
+    </section>
+
+    <section class="console">
+      <div class="console-head"><div><span class="live-indicator"></span> COMMUNICATION CHANNEL</div><button id="clearButton" class="text-button">NEW CHAT</button></div>
+      <div class="messages" id="messages" aria-live="polite">
+        <div class="message assistant"><span class="message-tag">JARVIS</span><p>Hello. I am JARVIS. The interface foundation is online. AI connection will be configured in Phase 2.</p></div>
+      </div>
+      <form id="chatForm" class="composer">
+        <input id="messageInput" type="text" maxlength="2000" placeholder="Message JARVIS..." autocomplete="off" aria-label="Message JARVIS">
+        <button type="submit" aria-label="Send message">↑</button>
+      </form>
+      <div class="console-foot"><span>SECURE SESSION</span><span>PHASE 1 · FOUNDATION</span></div>
+    </section>
+  </main>
+
+  <footer class="footer"><span>JARVIS SYSTEMS</span><span id="dateLabel"></span><span>INTERFACE FOUNDATION</span></footer>
+  <script src="/app.js" defer></script>
+  <script>
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => navigator.serviceWorker.register("/sw.js").catch(() => {}));
+    }
+  </script>
+</body>
+</html>

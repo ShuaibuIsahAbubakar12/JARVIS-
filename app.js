@@ -1,0 +1,93 @@
+const $ = (id) => document.getElementById(id);
+const messages = $("messages");
+const form = $("chatForm");
+const input = $("messageInput");
+const reactor = $("reactor");
+let recognition = null;
+let listening = false;
+
+function setState(state, label, title, subtitle) {
+  reactor.className = `reactor ${state}`;
+  reactor.setAttribute("aria-label", `JARVIS status: ${label}`);
+  $("reactorState").textContent = label;
+  if (title) $("greeting").textContent = title;
+  if (subtitle) $("subtitle").textContent = subtitle;
+}
+function addMessage(role, text) {
+  const item = document.createElement("div");
+  item.className = `message ${role}`;
+  const tag = document.createElement("span");
+  tag.className = "message-tag";
+  tag.textContent = role === "user" ? "YOU" : "JARVIS";
+  const p = document.createElement("p");
+  p.textContent = text;
+  item.append(tag, p);
+  messages.append(item);
+  messages.scrollTop = messages.scrollHeight;
+}
+function updateClock() {
+  const now = new Date();
+  $("clock").textContent = now.toLocaleTimeString([], {hour:"2-digit", minute:"2-digit"});
+  $("dateLabel").textContent = now.toLocaleDateString([], {weekday:"short", day:"numeric", month:"short", year:"numeric"}).toUpperCase();
+}
+updateClock(); setInterval(updateClock, 15000);
+
+fetch("/api/health").then(r => r.json()).then(data => {
+  $("connection").textContent = data.aiConfigured ? "AI CONFIGURED" : "INTERFACE ONLINE";
+}).catch(() => $("connection").textContent = "SERVER OFFLINE");
+
+form.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const text = input.value.trim();
+  if (!text) return;
+  addMessage("user", text);
+  input.value = "";
+  setState("processing", "PROCESSING", "Processing request.", "Connecting to JARVIS services...");
+  try {
+    const response = await fetch("/api/chat", {
+      method: "POST", headers: {"Content-Type":"application/json"},
+      body: JSON.stringify({message:text})
+    });
+    const data = await response.json();
+    addMessage("assistant", data.reply || data.error || "The service did not return a response.");
+  } catch {
+    addMessage("assistant", "I cannot reach the server right now. Please check your internet connection.");
+  } finally {
+    setState("idle", "STANDBY", "At your service.", "Your personal AI assistant is ready.");
+  }
+});
+
+$("clearButton").addEventListener("click", () => {
+  messages.replaceChildren();
+  addMessage("assistant", "New session started. AI connection will be configured in Phase 2.");
+});
+
+$("voiceButton").addEventListener("click", () => {
+  const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (listening && recognition) { recognition.stop(); return; }
+  if (!SpeechRecognition) {
+    $("voiceNote").textContent = "Speech recognition is not supported by this browser. Try a supported browser.";
+    return;
+  }
+  recognition = new SpeechRecognition();
+  recognition.lang = "en-US";
+  recognition.interimResults = false;
+  recognition.onstart = () => {
+    listening = true;
+    $("voiceButtonText").textContent = "STOP LISTENING";
+    setState("listening", "LISTENING", "I am listening.", "Speak clearly, then I will process your request.");
+  };
+  recognition.onresult = (event) => {
+    input.value = event.results[0][0].transcript;
+    form.requestSubmit();
+  };
+  recognition.onerror = () => {
+    $("voiceNote").textContent = "Microphone or speech recognition error. Check browser permission.";
+  };
+  recognition.onend = () => {
+    listening = false;
+    $("voiceButtonText").textContent = "ACTIVATE VOICE";
+    if (reactor.classList.contains("listening")) setState("idle", "STANDBY", "At your service.", "Your personal AI assistant is ready.");
+  };
+  try { recognition.start(); } catch { $("voiceNote").textContent = "Could not start microphone. Try again."; }
+});
