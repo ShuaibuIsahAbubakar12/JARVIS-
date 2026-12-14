@@ -38,7 +38,17 @@ function speakText(text) {
   speech.lang = "en-US";
   speech.rate = 1;
   speech.pitch = 1;
-
+speech.onend = () => {
+  if (handsFree && recognition) {
+    setTimeout(() => {
+      try {
+        recognition.start();
+      } catch (error) {
+        console.log("Listening restart:", error);
+      }
+    }, 700);
+  }
+};
   window.speechSynthesis.speak(speech);
 }
 function updateClock() {
