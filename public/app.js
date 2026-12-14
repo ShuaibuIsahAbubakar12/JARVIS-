@@ -106,9 +106,14 @@ recognition.interimResults = true;
     $("voiceNote").textContent = "Microphone or speech recognition error. Check browser permission.";
   };
   recognition.onend = () => {
-    listening = false;
-    $("voiceButtonText").textContent = "ACTIVATE VOICE";
-    if (reactor.classList.contains("listening")) setState("idle", "STANDBY", "At your service.", "Your personal AI assistant is ready.");
-  };
+  listening = false;
+  $("voiceButtonText").textContent = handsFree
+    ? "HANDS-FREE MODE"
+    : "ACTIVATE VOICE";
+
+  if (reactor.classList.contains("listening")) {
+    setState("idle", "STANDBY", "At your service.", "Your personal AI assistant is ready.");
+  }
+};
   try { recognition.start(); } catch { $("voiceNote").textContent = "Could not start microphone. Try again."; }
 });
