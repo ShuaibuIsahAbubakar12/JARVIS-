@@ -25,6 +25,21 @@ function addMessage(role, text) {
   messages.append(item);
   messages.scrollTop = messages.scrollHeight;
 }
+function speakText(text) {
+  if (!("speechSynthesis" in window)) {
+    $("voiceNote").textContent = "Voice output is not supported by this browser.";
+    return;
+  }
+
+  window.speechSynthesis.cancel();
+
+  const speech = new SpeechSynthesisUtterance(text);
+  speech.lang = "en-US";
+  speech.rate = 1;
+  speech.pitch = 1;
+
+  window.speechSynthesis.speak(speech);
+}
 function updateClock() {
   const now = new Date();
   $("clock").textContent = now.toLocaleTimeString([], {hour:"2-digit", minute:"2-digit"});
