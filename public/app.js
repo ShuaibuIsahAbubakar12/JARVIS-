@@ -5,6 +5,7 @@ const input = $("messageInput");
 const reactor = $("reactor");
 let recognition = null;
 let listening = false;
+let handsFree = false;
 
 function setState(state, label, title, subtitle) {
   reactor.className = `reactor ${state}`;
