@@ -89,6 +89,8 @@ $("voiceButton").addEventListener("click", () => {
   }
   recognition = new SpeechRecognition();
   recognition.lang = "en-US";
+recognition.continuous = false;
+recognition.interimResults = true;
   recognition.interimResults = false;
   recognition.onstart = () => {
     listening = true;
