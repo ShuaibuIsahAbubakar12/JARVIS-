@@ -64,7 +64,10 @@ form.addEventListener("submit", async (event) => {
       body: JSON.stringify({message:text})
     });
     const data = await response.json();
-    addMessage("assistant", data.reply || data.error || "The service did not return a response.");
+    const reply = data.reply || data.error || "The service did not return a response.";
+
+addMessage("assistant", reply);
+speakText(reply);
   } catch {
     addMessage("assistant", "I cannot reach the server right now. Please check your internet connection.");
   } finally {
