@@ -117,7 +117,19 @@ function speakText(text) {
 
   window.speechSynthesis.cancel();
 
-  const speech = new SpeechSynthesisUtterance(text);
+  const cleanText = String(text)
+  .replace(/```[\s\S]*?```/g, "Code block omitted.")
+  .replace(/`([^`]+)`/g, "$1")
+  .replace(/^#{1,6}\s*/gm, "")
+  .replace(/\*\*(.*?)\*\*/g, "$1")
+  .replace(/\*(.*?)\*/g, "$1")
+  .replace(/^\s*[-*]\s+/gm, "")
+  .replace(/^\s*\d+[.)]\s+/gm, "")
+  .replace(/\[([^\]]+)\]\([^)]+\)/g, "$1")
+  .replace(/\n+/g, ". ")
+  .trim();
+
+const speech = new SpeechSynthesisUtterance(cleanText);
   speech.lang = "en-US";
   speech.rate = 1;
   speech.pitch = 1;
