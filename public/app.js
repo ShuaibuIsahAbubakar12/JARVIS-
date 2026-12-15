@@ -187,6 +187,7 @@ $("clearButton").addEventListener("click", () => {
 });
 
 $("voiceButton").addEventListener("click", () => {
+  $("voiceNote").textContent = "Voice button tapped.";
   const SpeechRecognition =
     window.SpeechRecognition || window.webkitSpeechRecognition;
 
