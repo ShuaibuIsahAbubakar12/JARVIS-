@@ -37,25 +37,54 @@ function addMessage(text, sender = "assistant") {
   return message;
 }
 function speakText(text) {
-  if (!("speechSynthesis" in window)) {
-    if ($("voiceNote")) {
-      $("voiceNote").textContent =
-        "Voice output is not supported by this browser.";
-    }
-    return;
-  }
+
+  if (!("speechSynthesis" in window)) return;
 
   window.speechSynthesis.cancel();
 
-  const cleanText = String(text)
-    .replace(/```[\s\S]*?```/g, "Code block omitted.")
-    .replace(/`([^`]+)`/g, "$1")
-    .replace(/^#{1,6}\s*/gm, "");
+  let cleanText = String(text);
+
+  // Remove code blocks
+  cleanText = cleanText.replace(/```[\s\S]*?```/g, " ");
+
+  // Remove markdown headings
+  cleanText = cleanText.replace(/^#{1,6}\s*/gm, "");
+
+  // Remove bold and italic symbols
+  cleanText = cleanText.replace(/\*\*(.*?)\*\*/g, "$1");
+  cleanText = cleanText.replace(/\*(.*?)\*/g, "$1");
+
+  // Remove inline code marks
+  cleanText = cleanText.replace(/`([^`]+)`/g, "$1");
+
+  // Convert date ranges
+  cleanText = cleanText.replace(
+    /\b(19|20)(\d{2})s\s*[-–—]\s*(\d{2})s\b/gi,
+    "$1$2s to $1$3s"
+  );
+
+  // Convert numeric ranges
+  cleanText = cleanText.replace(
+    /(\d+)\s*[-–—]\s*(\d+)/g,
+    "$1 to $2"
+  );
+
+  // Remove table separators
+  cleanText = cleanText.replace(/\|/g, ", ");
+
+  // Remove remaining dash symbols
+  cleanText = cleanText.replace(/\s*[-–—]\s*/g, ", ");
+
+  // Remove bullet symbols
+  cleanText = cleanText.replace(/^[•*]\s*/gm, "");
+
+  // Clean excessive spaces
+  cleanText = cleanText.replace(/\s+/g, " ").trim();
 
   const speech = new SpeechSynthesisUtterance(cleanText);
 
   speech.lang = "en-US";
-  speech.rate = 1;
+  speech.rate = 0.95;
   speech.pitch = 1;
   speech.volume = 1;
 
