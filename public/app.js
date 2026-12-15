@@ -15,16 +15,99 @@ function setState(state, label, title, subtitle) {
   if (subtitle) $("subtitle").textContent = subtitle;
 }
 function addMessage(role, text) {
-  const item = document.createElement("div");
-  item.className = `message ${role}`;
-  const tag = document.createElement("span");
-  tag.className = "message-tag";
-  tag.textContent = role === "user" ? "YOU" : "JARVIS";
-  const p = document.createElement("p");
-  p.textContent = text;
-  item.append(tag, p);
-  messages.append(item);
-  messages.scrollTop = messages.scrollHeight;
+const item = document.createElement("div");
+item.className = "message ${role}";
+
+const tag = document.createElement("span");
+tag.className = "message-tag";
+tag.textContent = role === "user" ? "YOU" : "JARVIS";
+
+const content = document.createElement("div");
+content.className = "message-content";
+
+function addInline(parent, value) {
+const parts = value.split(/(**.?**|".*?"|*.?*)/g);
+
+parts.forEach(part => {
+  if (part.startsWith("**") && part.endsWith("**")) {
+    const strong = document.createElement("strong");
+    strong.textContent = part.slice(2, -2);
+    parent.appendChild(strong);
+  } else if (part.startsWith("`") && part.endsWith("`")) {
+    const code = document.createElement("code");
+    code.textContent = part.slice(1, -1);
+    parent.appendChild(code);
+  } else if (part.startsWith("*") && part.endsWith("*")) {
+    const em = document.createElement("em");
+    em.textContent = part.slice(1, -1);
+    parent.appendChild(em);
+  } else {
+    parent.appendChild(document.createTextNode(part));
+  }
+});
+
+}
+
+const lines = String(text).split("\n");
+let paragraph = null;
+let list = null;
+
+function endBlocks() {
+paragraph = null;
+list = null;
+}
+
+lines.forEach(line => {
+const trimmed = line.trim();
+
+if (!trimmed) {
+  endBlocks();
+  return;
+}
+
+const heading = trimmed.match(/^(#{1,3})\s+(.+)/);
+const bullet = trimmed.match(/^[-*]\s+(.+)/);
+const numbered = trimmed.match(/^\d+[.)]\s+(.+)/);
+
+if (heading) {
+  endBlocks();
+  const h = document.createElement(`h${heading[1].length}`);
+  addInline(h, heading[2]);
+  content.appendChild(h);
+  return;
+}
+
+if (bullet || numbered) {
+  const type = bullet ? "ul" : "ol";
+
+  if (!list || list.tagName.toLowerCase() !== type) {
+    endBlocks();
+    list = document.createElement(type);
+    content.appendChild(list);
+  }
+
+  const li = document.createElement("li");
+  addInline(li, (bullet || numbered)[1]);
+  list.appendChild(li);
+  return;
+}
+
+list = null;
+
+if (!paragraph) {
+  paragraph = document.createElement("p");
+  content.appendChild(paragraph);
+} else {
+  paragraph.appendChild(document.createElement("br"));
+}
+
+addInline(paragraph, trimmed);
+
+});
+
+item.append(tag, content);
+messages.append(item);
+messages.scrollTop = messages.scrollHeight;
 }
 function speakText(text) {
   if (!("speechSynthesis" in window)) {
