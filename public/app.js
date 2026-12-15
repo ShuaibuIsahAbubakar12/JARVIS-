@@ -92,37 +92,76 @@ $("clearButton").addEventListener("click", () => {
 });
 
 $("voiceButton").addEventListener("click", () => {
-  const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-  if (listening && recognition) { recognition.stop(); return; }
-  if (!SpeechRecognition) {
-    $("voiceNote").textContent = "Speech recognition is not supported by this browser. Try a supported browser.";
+  const SpeechRecognition =
+    window.SpeechRecognition || window.webkitSpeechRecognition;
+
+  if (handsFree) {
+    handsFree = false;
+    if (recognition) recognition.stop();
+    $("voiceButtonText").textContent = "ACTIVATE VOICE";
+    $("voiceNote").textContent = "Hands-free mode stopped.";
     return;
   }
+
+  if (!SpeechRecognition) {
+    $("voiceNote").textContent =
+      "Speech recognition is not supported by this browser.";
+    return;
+  }
+
+  handsFree = true;
   recognition = new SpeechRecognition();
+
   recognition.lang = "en-US";
-recognition.continuous = false;
+  recognition.continuous = false;
   recognition.interimResults = false;
+
   recognition.onstart = () => {
     listening = true;
-    $("voiceButtonText").textContent = "STOP LISTENING";
-    setState("listening", "LISTENING", "I am listening.", "Speak clearly, then I will process your request.");
+    $("voiceButtonText").textContent = "HANDS-FREE MODE";
+    setState(
+      "listening",
+      "LISTENING",
+      "I am listening.",
+      "Speak clearly, then I will process your request."
+    );
   };
+
   recognition.onresult = (event) => {
     input.value = event.results[0][0].transcript;
     form.requestSubmit();
   };
-  recognition.onerror = () => {
-    $("voiceNote").textContent = "Microphone or speech recognition error. Check browser permission.";
-  };
-  recognition.onend = () => {
-  listening = false;
-  $("voiceButtonText").textContent = handsFree
-    ? "HANDS-FREE MODE"
-    : "ACTIVATE VOICE";
 
-  if (reactor.classList.contains("listening")) {
-    setState("idle", "STANDBY", "At your service.", "Your personal AI assistant is ready.");
+  recognition.onerror = () => {
+    $("voiceNote").textContent =
+      "Microphone error. Check browser permission.";
+    handsFree = false;
+    $("voiceButtonText").textContent = "ACTIVATE VOICE";
+  };
+
+  recognition.onend = () => {
+    listening = false;
+
+    if (handsFree) {
+      $("voiceButtonText").textContent = "HANDS-FREE MODE";
+    } else {
+      $("voiceButtonText").textContent = "ACTIVATE VOICE";
+    }
+
+    if (reactor.classList.contains("listening")) {
+      setState(
+        "idle",
+        "STANDBY",
+        "At your service.",
+        "Your personal AI assistant is ready."
+      );
+    }
+  };
+
+  try {
+    recognition.start();
+  } catch (error) {
+    handsFree = false;
+    $("voiceNote").textContent = "Could not start microphone. Try again.";
   }
-};
-  try { recognition.start(); } catch { $("voiceNote").textContent = "Could not start microphone. Try again."; }
 });
