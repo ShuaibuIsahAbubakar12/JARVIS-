@@ -135,6 +135,74 @@ Your goal is to provide intelligent, accurate and professional assistance.
     });
   }
 });
+// JARVIS NATURAL VOICE - ElevenLabs
+app.post("/api/voice", async (req, res) => {
+  try {
+    const text = req.body?.text;
+
+    if (!process.env.ELEVENLABS_API_KEY) {
+      return res.status(503).json({
+        error: "Natural Voice is not configured."
+      });
+    }
+
+    if (typeof text !== "string" || !text.trim()) {
+      return res.status(400).json({
+        error: "No text provided."
+      });
+    }
+
+    if (text.length > 2500) {
+      return res.status(413).json({
+        error: "Text is too long."
+      });
+    }
+
+    const voiceId =
+      process.env.ELEVENLABS_VOICE_ID ||
+      "JBFqnCBsd6RMkjVDRZzb";
+
+    const response = await fetch(
+      `https://api.elevenlabs.io/v1/text-to-speech/${voiceId}?output_format=mp3_44100_128`,
+      {
+        method: "POST",
+        headers: {
+          "xi-api-key": process.env.ELEVENLABS_API_KEY,
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          text: text.trim(),
+          model_id: "eleven_multilingual_v2"
+        })
+      }
+    );
+
+    if (!response.ok) {
+      const errorData = await response.text();
+      console.error("ElevenLabs error:", errorData);
+
+      return res.status(502).json({
+        error: "Natural Voice could not generate audio."
+      });
+    }
+
+    const audioBuffer = Buffer.from(
+      await response.arrayBuffer()
+    );
+
+    res.setHeader("Content-Type", "audio/mpeg");
+    res.setHeader("Content-Length", audioBuffer.length);
+
+    res.send(audioBuffer);
+
+  } catch (error) {
+    console.error("Voice error:", error);
+
+    res.status(500).json({
+      error: "Voice generation failed."
+    });
+  }
+});
 
 app.get("/", (req, res) => {
   res.sendFile(path.join(__dirname, "public", "index.html"));
