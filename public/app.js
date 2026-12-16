@@ -40,53 +40,43 @@ function addMessage(text, sender = "assistant") {
 }
 function speakText(text) {
 
-  if (!("speechSynthesis" in window)) return;
+if (!("speechSynthesis" in window)) return;
 
-  window.speechSynthesis.cancel();
+window.speechSynthesis.cancel();
 
-  let cleanText = String(text);
+let cleanText = String(text);
 
-  cleanText = cleanText.replace(/```[\s\S]*?```/g, " ");
+cleanText = cleanText.replace(/"[\s\S]*?"/g, " ");
+cleanText = cleanText.replace(/^#{1,6}\s*/gm, "");
+cleanText = cleanText.replace(/**(.?)**/g, "$1");
+cleanText = cleanText.replace(/*(.?)*/g, "$1");
+cleanText = cleanText.replace(/"([^"]+)`/g, "$1");
+cleanText = cleanText.replace(/|/g, ", ");
+cleanText = cleanText.replace(/\s+/g, " ").trim();
 
-  cleanText = cleanText.replace(/^#{1,6}\s*/gm, "");
+const speech = new SpeechSynthesisUtterance(cleanText);
 
-  cleanText = cleanText.replace(/\*\*(.*?)\*\*/g, "$1");
-  cleanText = cleanText.replace(/\*(.*?)\*/g, "$1");
+speech.lang = "en-US";
+speech.rate = 0.92;
+speech.pitch = 0.95;
+speech.volume = 1;
 
-  cleanText = cleanText.replace(/`([^`]+)`/g, "$1");
+const voices = window.speechSynthesis.getVoices();
 
-  cleanText = cleanText.replace(
-    /\b(19|20)(\d{2})s\s*[-–—]\s*(\d{2})s\b/gi,
-    "$1$2s to $1$3s"
-  );
+const preferredVoice = voices.find(voice =>
+voice.lang === "en-US" &&
+/natural|neural|premium|enhanced/i.test(voice.name)
+);
 
-  cleanText = cleanText.replace(
-    /(\d+)\s*[-–—]\s*(\d+)/g,
-    "$1 to $2"
-  );
+if (preferredVoice) {
+speech.voice = preferredVoice;
+}
 
-  cleanText = cleanText.replace(/\|/g, ", ");
+speech.onstart = () => setStatus("SPEAKING");
+speech.onend = () => setStatus("STANDBY");
+speech.onerror = () => setStatus("STANDBY");
 
-  cleanText = cleanText.replace(/\s*[-–—]\s*/g, ", ");
-
-  cleanText = cleanText.replace(/^[•*]\s*/gm, "");
-
-  cleanText = cleanText.replace(/\s+/g, " ").trim();
-
-  const speech = new SpeechSynthesisUtterance(cleanText);
-
-  speech.lang = "en-US";
-  speech.rate = 0.95;
-  speech.pitch = 1;
-  speech.volume = 1;
-
-  speech.onstart = () => setStatus("SPEAKING");
-
-  speech.onend = () => setStatus("STANDBY");
-
-  speech.onerror = () => setStatus("STANDBY");
-
-  window.speechSynthesis.speak(speech);
+window.speechSynthesis.speak(speech);
 }
 
 async function sendMessage(text) {
