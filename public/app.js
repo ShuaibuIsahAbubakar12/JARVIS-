@@ -112,8 +112,9 @@ async function sendMessage(text) {
       },
 
       body: JSON.stringify({
-        message: text
-      })
+  message: text,
+  history: conversationHistory
+})
     });
 
     const data = await response.json();
