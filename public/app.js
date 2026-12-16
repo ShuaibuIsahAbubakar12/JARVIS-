@@ -137,7 +137,13 @@ conversationHistory = conversationHistory.slice(
       throw new Error("JARVIS returned an empty response.");
     }
 
-    loading.textContent = reply;
+    const formattedReply = reply
+  .replace(/\*\*(.*?)\*\*/g, "$1")
+  .replace(/\*(.*?)\*/g, "$1")
+  .replace(/__(.*?)__/g, "$1")
+  .replace(/~~(.*?)~~/g, "$1");
+
+loading.textContent = formattedReply;
 
     setStatus("STANDBY");
 
