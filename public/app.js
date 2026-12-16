@@ -275,7 +275,8 @@ if ($("clearButton")) {
     if (messages) {
       messages.innerHTML = "";
     }
-
+conversationHistory = [];
+    
     if (window.speechSynthesis) {
       window.speechSynthesis.cancel();
     }
