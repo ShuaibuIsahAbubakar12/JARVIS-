@@ -124,6 +124,14 @@ async function sendMessage(text) {
     }
 
     const reply = data.reply;
+    conversationHistory.push(
+  { role: "user", content: text },
+  { role: "assistant", content: reply }
+);
+
+conversationHistory = conversationHistory.slice(
+  -MAX_HISTORY_MESSAGES
+);
 
     if (!reply) {
       throw new Error("JARVIS returned an empty response.");
