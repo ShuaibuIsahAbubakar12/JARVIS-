@@ -9,6 +9,8 @@ let recognition = null;
 let listening = false;
 let handsFree = false;
 let isSending = false;
+let conversationHistory = [];
+const MAX_HISTORY_MESSAGES = 20;
 
 function setStatus(status) {
   const state = $("reactorState");
