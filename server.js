@@ -18,7 +18,8 @@ app.get("/api/health", (req, res) => {
   res.json({
     status: "ok",
     app: "JARVIS",
-    aiConfigured: Boolean(process.env.GROQ_API_KEY)
+    aiConfigured: Boolean(process.env.GROQ_API_KEY),
+voiceConfigured: Boolean(process.env.ELEVENLABS_API_KEY)
   });
 });
 
