@@ -25,6 +25,9 @@ app.get("/api/health", (req, res) => {
 app.post("/api/chat", async (req, res) => {
   try {
     const message = req.body?.message;
+    const history = Array.isArray(req.body?.history)
+      ? req.body.history
+      : [];
 
     if (!process.env.GROQ_API_KEY) {
       return res.status(503).json({
@@ -44,20 +47,23 @@ app.post("/api/chat", async (req, res) => {
       });
     }
 
-    const response = await fetch(
-      "https://api.groq.com/openai/v1/chat/completions",
+    // Accept only valid conversation messages.
+    const safeHistory = history
+      .filter(item =>
+        item &&
+        ["user", "assistant"].includes(item.role) &&
+        typeof item.content === "string"
+      )
+      .slice(-20)
+      .map(item => ({
+        role: item.role,
+        content: item.content.slice(0, 6000)
+      }));
+
+    const messages = [
       {
-        method: "POST",
-        headers: {
-          Authorization: `Bearer ${process.env.GROQ_API_KEY}`,
-          "Content-Type": "application/json"
-        },
-        body: JSON.stringify({
-          model: process.env.GROQ_MODEL || "openai/gpt-oss-20b",
-          messages: [
-            {
-              role: "system",
-              content: `
+        role: "system",
+        content: `
 You are JARVIS, an advanced and professional AI assistant.
 
 RULES:
@@ -71,15 +77,30 @@ RULES:
 8. Make answers natural for voice reading.
 9. Give direct answers before extra explanations.
 10. Never invent facts.
+11. Remember and use relevant details from the conversation history.
+12. Do not claim to remember information that is not in the conversation.
 
 Your goal is to provide intelligent, accurate and professional assistance.
 `
-            },
-            {
-              role: "user",
-              content: message.trim()
-            }
-          ],
+      },
+      ...safeHistory,
+      {
+        role: "user",
+        content: message.trim()
+      }
+    ];
+
+    const response = await fetch(
+      "https://api.groq.com/openai/v1/chat/completions",
+      {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${process.env.GROQ_API_KEY}`,
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          model: process.env.GROQ_MODEL || "openai/gpt-oss-20b",
+          messages,
           temperature: 0.7,
           max_completion_tokens: 1024
         })
