@@ -24,6 +24,42 @@ const MAX_HISTORY_MESSAGES = 20;
 let currentSpeech = null;
 let selectedVoice = null;
 
+// HANDS-FREE LISTENING CONTROL
+
+function startHandsFreeListening() {
+
+  if (!handsFree || !recognition) return;
+
+  if (listening || isSending) return;
+
+  if (
+    "speechSynthesis" in window &&
+    window.speechSynthesis.speaking
+  ) return;
+
+  try {
+
+    recognition.start();
+
+  } catch (error) {
+
+    console.log("Listening restart:", error.message);
+
+  }
+
+}
+
+function scheduleHandsFreeListening() {
+
+  if (!handsFree) return;
+
+  setTimeout(() => {
+
+    startHandsFreeListening();
+
+  }, 700);
+
+}
 
 // ==========================================
 // REACTOR STATUS
