@@ -371,7 +371,7 @@ function handleSmartCommand(text) {
 async function sendMessage(text) {
 
   if (!text || !text.trim() || isSending) return;
-
+ if (handleSmartCommand(text)) return;
   isSending = true;
 
   stopSpeaking();
