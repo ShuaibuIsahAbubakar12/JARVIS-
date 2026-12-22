@@ -228,13 +228,18 @@ function speakText(text) {
 
   };
 
-  speech.onend = () => {
+speech.onend = () => {
 
-    currentSpeech = null;
+  currentSpeech = null;
 
-    if (!listening && !isSending) {
-      setStatus("STANDBY");
-    }
+  if (handsFree) {
+    setStatus("STANDBY");
+    scheduleHandsFreeListening();
+  } else if (!listening && !isSending) {
+    setStatus("STANDBY");
+  }
+
+};
 
   };
 
