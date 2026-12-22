@@ -23,43 +23,8 @@ const MAX_HISTORY_MESSAGES = 20;
 
 let currentSpeech = null;
 let selectedVoice = null;
-
-// HANDS-FREE LISTENING CONTROL
-
-function startHandsFreeListening() {
-
-  if (!handsFree || !recognition) return;
-
-  if (listening || isSending) return;
-
-  if (
-    "speechSynthesis" in window &&
-    window.speechSynthesis.speaking
-  ) return;
-
-  try {
-
-    recognition.start();
-
-  } catch (error) {
-
-    console.log("Listening restart:", error.message);
-
-  }
-
-}
-
-function scheduleHandsFreeListening() {
-
-  if (!handsFree) return;
-
-  setTimeout(() => {
-
-    startHandsFreeListening();
-
-  }, 700);
-
-}
+let lastAssistantReply = "";
+let restartTimer = null;
 
 // ==========================================
 // REACTOR STATUS
@@ -79,9 +44,22 @@ function setStatus(status) {
 
 }
 
+// ==========================================
+// VOICE NOTE
+// ==========================================
+
+function setVoiceNote(text) {
+
+  const note = $("voiceNote");
+
+  if (note) {
+    note.textContent = text;
+  }
+
+}
 
 // ==========================================
-// CHAT MESSAGE DISPLAY
+// MESSAGE DISPLAY
 // ==========================================
 
 function addMessage(text, sender = "assistant") {
@@ -101,7 +79,6 @@ function addMessage(text, sender = "assistant") {
   return message;
 
 }
-
 
 // ==========================================
 // CLEAN AI RESPONSE
@@ -129,9 +106,8 @@ function cleanResponse(text) {
 
 }
 
-
 // ==========================================
-// NATURAL VOICE SELECTION
+// LOAD SYSTEM VOICES
 // ==========================================
 
 function loadVoices() {
@@ -144,17 +120,16 @@ function loadVoices() {
 
   selectedVoice =
 
-    voices.find(voice =>
-      voice.lang === "en-US" &&
-      voice.default
+    voices.find(v =>
+      v.lang === "en-US" && v.default
     ) ||
 
-    voices.find(voice =>
-      voice.lang === "en-US"
+    voices.find(v =>
+      v.lang === "en-US"
     ) ||
 
-    voices.find(voice =>
-      voice.lang.startsWith("en")
+    voices.find(v =>
+      v.lang.startsWith("en")
     ) ||
 
     null;
@@ -169,99 +144,51 @@ if ("speechSynthesis" in window) {
 
 }
 
-
 // ==========================================
-// JARVIS SPEECH OUTPUT
+// HANDS-FREE LISTENING CONTROL
 // ==========================================
 
-function speakText(text) {
+function startHandsFreeListening() {
 
-  if (!("speechSynthesis" in window)) {
+  if (!handsFree || !recognition) return;
 
-    const note = $("voiceNote");
+  if (listening || isSending) return;
 
-    if (note) {
-      note.textContent = "Speech output is not supported.";
-    }
-
+  if (
+    "speechSynthesis" in window &&
+    (
+      window.speechSynthesis.speaking ||
+      window.speechSynthesis.pending
+    )
+  ) {
     return;
-
   }
 
-  window.speechSynthesis.cancel();
+  try {
 
-  let cleanText = cleanResponse(text);
+    recognition.start();
 
-  cleanText = cleanText
+  } catch (error) {
 
-    .replace(/\|/g, ", ")
+    console.log("Listening start:", error.message);
 
-    .replace(/[•]/g, "")
-
-    .replace(/\s*[-–—]\s*/g, ", ")
-
-    .replace(/\s+/g, " ")
-
-    .trim();
-
-  if (!cleanText) return;
-
-  const speech = new SpeechSynthesisUtterance(cleanText);
-
-  currentSpeech = speech;
-
-  speech.lang = "en-US";
-
-  speech.rate = 0.92;
-
-  speech.pitch = 0.95;
-
-  speech.volume = 1;
-
-  if (selectedVoice) {
-    speech.voice = selectedVoice;
   }
-
-  speech.onstart = () => {
-
-    setStatus("SPEAKING");
-
-  };
-
-speech.onend = () => {
-
-  currentSpeech = null;
-
-  if (handsFree) {
-    setStatus("STANDBY");
-    scheduleHandsFreeListening();
-  } else if (!listening && !isSending) {
-    setStatus("STANDBY");
-  }
-
-};
-
-  };
-
-  speech.onerror = (event) => {
-
-    console.error("SPEECH ERROR:", event.error);
-
-    currentSpeech = null;
-    
-    if (handsFree) {
-  scheduleHandsFreeListening();
-    }
-    if (!listening && !isSending) {
-      setStatus("STANDBY");
-    }
-
-  };
-
-  window.speechSynthesis.speak(speech);
 
 }
 
+function scheduleHandsFreeListening() {
+
+  if (!handsFree) return;
+
+  clearTimeout(restartTimer);
+
+  restartTimer = setTimeout(() => {
+
+    startHandsFreeListening();
+
+  }, 900);
+
+}
 
 // ==========================================
 // STOP SPEAKING
@@ -278,28 +205,125 @@ function stopSpeaking() {
   currentSpeech = null;
 
   if (!listening && !isSending) {
+
     setStatus("STANDBY");
+
   }
 
 }
 
-if ($("stopButton")) {
+// ==========================================
+// AI SPEECH OUTPUT
+// ==========================================
 
-  $("stopButton").addEventListener("click", stopSpeaking);
+function speakText(text) {
+
+  if (!("speechSynthesis" in window)) {
+
+    setVoiceNote("Speech output is not supported.");
+
+    return;
+
+  }
+
+  window.speechSynthesis.cancel();
+
+  const cleanText = cleanResponse(text)
+
+    .replace(/\|/g, ", ")
+
+    .replace(/[•]/g, "")
+
+    .replace(/\s*[-–—]\s*/g, ", ")
+
+    .replace(/\s+/g, " ")
+
+    .trim();
+
+  if (!cleanText) {
+
+    if (handsFree) {
+      scheduleHandsFreeListening();
+    }
+
+    return;
+
+  }
+
+  const speech = new SpeechSynthesisUtterance(cleanText);
+
+  currentSpeech = speech;
+
+  speech.lang = "en-US";
+
+  speech.rate = 0.92;
+
+  speech.pitch = 0.95;
+
+  speech.volume = 1;
+
+  if (selectedVoice) {
+
+    speech.voice = selectedVoice;
+
+  }
+
+  speech.onstart = () => {
+
+    setStatus("SPEAKING");
+
+  };
+
+  speech.onend = () => {
+
+    currentSpeech = null;
+
+    if (handsFree) {
+
+      setStatus("STANDBY");
+
+      scheduleHandsFreeListening();
+
+    } else if (!listening && !isSending) {
+
+      setStatus("STANDBY");
+
+    }
+
+  };
+
+  speech.onerror = (event) => {
+
+    console.error("SPEECH ERROR:", event.error);
+
+    currentSpeech = null;
+
+    if (handsFree) {
+
+      scheduleHandsFreeListening();
+
+    } else {
+
+      setStatus("STANDBY");
+
+    }
+
+  };
+
+  window.speechSynthesis.speak(speech);
 
 }
 
 // ==========================================
-// JARVIS SMART COMMAND ENGINE
+// SMART COMMAND ENGINE
 // ==========================================
-
-let lastAssistantReply = "";
 
 function handleSmartCommand(text) {
 
   const command = text.toLowerCase().trim();
 
   // STOP SPEAKING
+
   if (
     command === "stop speaking" ||
     command === "stop talking" ||
@@ -310,10 +334,16 @@ function handleSmartCommand(text) {
 
     addMessage("Speaking stopped.", "assistant");
 
+    if (handsFree) {
+      scheduleHandsFreeListening();
+    }
+
     return true;
+
   }
 
   // CURRENT TIME
+
   if (
     command === "what time is it" ||
     command === "tell me the time"
@@ -326,14 +356,18 @@ function handleSmartCommand(text) {
 
     const reply = "The current time is " + time;
 
+    lastAssistantReply = reply;
+
     addMessage(reply, "assistant");
 
     speakText(reply);
 
     return true;
+
   }
 
   // CURRENT DATE
+
   if (
     command === "what is today's date" ||
     command === "what's today's date" ||
@@ -349,41 +383,38 @@ function handleSmartCommand(text) {
 
     const reply = "Today is " + date;
 
+    lastAssistantReply = reply;
+
     addMessage(reply, "assistant");
 
     speakText(reply);
 
     return true;
+
   }
 
-// REPEAT LAST RESPONSE
-if (
-  command === "repeat that" ||
-  command === "repeat" ||
-  command === "repeat last answer" ||
-  command === "repeat your last answer"
-) {
+  // REPEAT LAST ANSWER
 
-  if (lastAssistantReply.trim()) {
+  if (
+    command === "repeat that" ||
+    command === "repeat" ||
+    command === "repeat last answer" ||
+    command === "repeat your last answer"
+  ) {
 
-    addMessage(lastAssistantReply, "assistant");
-
-    speakText(lastAssistantReply);
-
-  } else {
-
-    const reply = "I don't have a previous response to repeat.";
+    const reply = lastAssistantReply ||
+      "I don't have a previous response to repeat.";
 
     addMessage(reply, "assistant");
 
     speakText(reply);
 
+    return true;
+
   }
 
-  return true;
-}
-
   // CLEAR CONVERSATION
+
   if (
     command === "clear conversation" ||
     command === "clear chat"
@@ -392,6 +423,8 @@ if (
     stopSpeaking();
 
     conversationHistory = [];
+
+    lastAssistantReply = "";
 
     if (messages) {
       messages.innerHTML = "";
@@ -403,13 +436,14 @@ if (
 
     speakText(reply);
 
-    setStatus("STANDBY");
-
     return true;
+
   }
 
   return false;
+
 }
+
 // ==========================================
 // SEND MESSAGE TO GROQ AI
 // ==========================================
@@ -417,7 +451,9 @@ if (
 async function sendMessage(text) {
 
   if (!text || !text.trim() || isSending) return;
- if (handleSmartCommand(text)) return;
+
+  if (handleSmartCommand(text)) return;
+
   isSending = true;
 
   stopSpeaking();
@@ -466,7 +502,6 @@ async function sendMessage(text) {
     }
 
     const reply = data.reply;
-    lastAssistantReply = cleanResponse(reply);
 
     if (!reply || typeof reply !== "string") {
 
@@ -474,7 +509,9 @@ async function sendMessage(text) {
 
     }
 
-    // Save conversation memory
+    lastAssistantReply = cleanResponse(reply);
+
+    // SAVE CONVERSATION
 
     conversationHistory.push(
 
@@ -494,17 +531,17 @@ async function sendMessage(text) {
       -MAX_HISTORY_MESSAGES
     );
 
-    // Display clean response
-
-    const formattedReply = cleanResponse(reply);
+    // DISPLAY RESPONSE
 
     if (loading) {
-      loading.textContent = formattedReply;
+
+      loading.textContent = cleanResponse(reply);
+
     }
 
     setStatus("STANDBY");
 
-    // Speak response
+    // SPEAK RESPONSE
 
     speakText(reply);
 
@@ -521,18 +558,21 @@ async function sendMessage(text) {
 
     setStatus("ERROR");
 
-} finally {
+    setVoiceNote("AI connection error.");
 
-  isSending = false;
+  } finally {
 
-  if (handsFree) {
-    scheduleHandsFreeListening();
-  }
+    isSending = false;
+
+    if (handsFree) {
+
+      scheduleHandsFreeListening();
+
+    }
 
   }
 
 }
-
 
 // ==========================================
 // CHAT FORM
@@ -548,17 +588,16 @@ if (form) {
 
     const text = input.value.trim();
 
-    if (!text) return;
-
-    sendMessage(text);
+    if (text) {
+      sendMessage(text);
+    }
 
   });
 
 }
 
-
 // ==========================================
-// VOICE RECOGNITION
+// VOICE RECOGNITION SETUP
 // ==========================================
 
 const SpeechRecognition =
@@ -566,7 +605,6 @@ const SpeechRecognition =
   window.SpeechRecognition ||
 
   window.webkitSpeechRecognition;
-
 
 if (SpeechRecognition) {
 
@@ -578,39 +616,30 @@ if (SpeechRecognition) {
 
   recognition.interimResults = false;
 
-
   recognition.onstart = () => {
 
     listening = true;
 
     setStatus("LISTENING");
 
-    const note = $("voiceNote");
-
-    if (note) {
-      note.textContent = "Listening...";
-    }
+    setVoiceNote("Listening...");
 
   };
-
 
   recognition.onresult = (event) => {
 
     const spokenText =
-      event.results[0][0].transcript;
+      event.results[0][0].transcript.trim();
+
+    if (!spokenText) return;
 
     if (input) {
       input.value = spokenText;
     }
 
-    if (handsFree) {
-
-      sendMessage(spokenText);
-
-    }
+    sendMessage(spokenText);
 
   };
-
 
   recognition.onerror = (event) => {
 
@@ -618,67 +647,77 @@ if (SpeechRecognition) {
 
     listening = false;
 
-    setStatus("STANDBY");
+    setVoiceNote("Voice recognition: " + event.error);
 
-    const note = $("voiceNote");
+    if (handsFree) {
 
-    if (note) {
+      scheduleHandsFreeListening();
 
-      note.textContent =
-        "Voice recognition error: " + event.error;
+    } else {
+
+      setStatus("STANDBY");
 
     }
 
   };
-
 
   recognition.onend = () => {
 
-  listening = false;
+    listening = false;
 
-  if (handsFree && !isSending) {
+    if (handsFree) {
 
-    setStatus("STANDBY");
+      if (!isSending) {
 
-    if (
-      !("speechSynthesis" in window) ||
-      !window.speechSynthesis.speaking
-    ) {
-      scheduleHandsFreeListening();
+        if (
+          !("speechSynthesis" in window) ||
+          (
+            !window.speechSynthesis.speaking &&
+            !window.speechSynthesis.pending
+          )
+        ) {
+
+          scheduleHandsFreeListening();
+
+        }
+
+      }
+
+    } else if (!isSending) {
+
+      setStatus("STANDBY");
+
     }
 
-  } else if (!isSending) {
-
-    setStatus("STANDBY");
-
-  }
-
   };
+
 }
 
-
 // ==========================================
-// VOICE BUTTON
+// ACTIVATE VOICE BUTTON
 // ==========================================
 
-if ($("voiceButton")) {
+const voiceButton = $("voiceButton");
 
-  $("voiceButton").addEventListener("click", () => {
+if (voiceButton) {
+
+  voiceButton.addEventListener("click", () => {
 
     if (!recognition) {
 
-      const note = $("voiceNote");
-
-      if (note) {
-
-        note.textContent =
-          "Speech recognition is not supported by this browser.";
-
-      }
+      setVoiceNote(
+        "Speech recognition is not supported by this browser."
+      );
 
       return;
 
     }
+
+    // ACTIVATE VOICE IS ONE-TIME LISTENING
+
+    handsFree = false;
+
+    clearTimeout(restartTimer);
 
     if (listening) {
 
@@ -688,15 +727,13 @@ if ($("voiceButton")) {
 
     }
 
-    handsFree = false;
-
     try {
 
       recognition.start();
 
     } catch (error) {
 
-      console.error("Recognition start error:", error);
+      console.error("VOICE START ERROR:", error);
 
     }
 
@@ -715,9 +752,13 @@ if (handsFreeButton) {
   handsFreeButton.addEventListener("click", () => {
 
     if (!recognition) {
-      $("voiceNote").textContent =
-        "Voice recognition is not supported.";
+
+      setVoiceNote(
+        "Speech recognition is not supported by this browser."
+      );
+
       return;
+
     }
 
     handsFree = !handsFree;
@@ -726,8 +767,7 @@ if (handsFreeButton) {
 
       handsFreeButton.textContent = "HANDS-FREE: ON";
 
-      $("voiceNote").textContent =
-        "Hands-free mode activated.";
+      setVoiceNote("Hands-free mode activated.");
 
       startHandsFreeListening();
 
@@ -735,14 +775,17 @@ if (handsFreeButton) {
 
       handsFreeButton.textContent = "HANDS-FREE MODE";
 
+      clearTimeout(restartTimer);
+
       if (listening) {
+
         recognition.stop();
+
       }
 
-      $("voiceNote").textContent =
-        "Hands-free mode disabled.";
-
       setStatus("STANDBY");
+
+      setVoiceNote("Hands-free mode disabled.");
 
     }
 
@@ -751,12 +794,36 @@ if (handsFreeButton) {
 }
 
 // ==========================================
-// CLEAR CHAT AND MEMORY
+// STOP SPEAKING BUTTON
 // ==========================================
 
-if ($("clearButton")) {
+const stopButton = $("stopButton");
 
-  $("clearButton").addEventListener("click", () => {
+if (stopButton) {
+
+  stopButton.addEventListener("click", () => {
+
+    stopSpeaking();
+
+    if (handsFree) {
+
+      scheduleHandsFreeListening();
+
+    }
+
+  });
+
+}
+
+// ==========================================
+// CLEAR CHAT BUTTON
+// ==========================================
+
+const clearButton = $("clearButton");
+
+if (clearButton) {
+
+  clearButton.addEventListener("click", () => {
 
     stopSpeaking();
 
@@ -766,13 +833,15 @@ if ($("clearButton")) {
 
     }
 
+    conversationHistory = [];
+
+    lastAssistantReply = "";
+
     if (messages) {
 
       messages.innerHTML = "";
 
     }
-
-    conversationHistory = [];
 
     addMessage(
       "JARVIS systems online. How may I assist you?",
@@ -781,16 +850,17 @@ if ($("clearButton")) {
 
     setStatus("STANDBY");
 
-    const note = $("voiceNote");
+    setVoiceNote("Conversation cleared.");
 
-    if (note) {
-      note.textContent = "Conversation cleared.";
+    if (handsFree) {
+
+      scheduleHandsFreeListening();
+
     }
 
   });
 
 }
-
 
 // ==========================================
 // LIVE CLOCK
@@ -802,35 +872,28 @@ function updateClock() {
 
   if ($("clock")) {
 
-    $("clock").textContent =
-
-      now.toLocaleTimeString("en-US", {
-
+    $("clock").textContent = now.toLocaleTimeString(
+      "en-US",
+      {
         hour: "2-digit",
-
         minute: "2-digit",
-
         second: "2-digit"
-
-      });
+      }
+    );
 
   }
 
   if ($("dateLabel")) {
 
-    $("dateLabel").textContent =
-
-      now.toLocaleDateString("en-US", {
-
+    $("dateLabel").textContent = now.toLocaleDateString(
+      "en-US",
+      {
         weekday: "long",
-
         year: "numeric",
-
         month: "long",
-
         day: "numeric"
-
-      });
+      }
+    );
 
   }
 
@@ -839,7 +902,6 @@ function updateClock() {
 updateClock();
 
 setInterval(updateClock, 1000);
-
 
 // ==========================================
 // SERVER CONNECTION
@@ -864,9 +926,7 @@ async function checkConnection() {
       $("connection").textContent =
 
         data.aiConfigured
-
           ? "AI SYSTEM ONLINE"
-
           : "AI KEY NOT CONFIGURED";
 
     }
@@ -877,15 +937,13 @@ async function checkConnection() {
 
     if ($("connection")) {
 
-      $("connection").textContent =
-        "CONNECTION OFFLINE";
+      $("connection").textContent = "CONNECTION OFFLINE";
 
     }
 
   }
 
 }
-
 
 // ==========================================
 // INITIALIZE JARVIS
@@ -921,7 +979,6 @@ function initializeJarvis() {
   checkConnection();
 
 }
-
 
 // ==========================================
 // START SYSTEM
