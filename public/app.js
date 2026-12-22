@@ -521,9 +521,13 @@ async function sendMessage(text) {
 
     setStatus("ERROR");
 
-  } finally {
+} finally {
 
-    isSending = false;
+  isSending = false;
+
+  if (handsFree) {
+    scheduleHandsFreeListening();
+  }
 
   }
 
