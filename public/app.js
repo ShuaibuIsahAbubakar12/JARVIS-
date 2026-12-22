@@ -248,7 +248,10 @@ speech.onend = () => {
     console.error("SPEECH ERROR:", event.error);
 
     currentSpeech = null;
-
+    
+    if (handsFree) {
+  scheduleHandsFreeListening();
+    }
     if (!listening && !isSending) {
       setStatus("STANDBY");
     }
