@@ -59,6 +59,145 @@ function setVoiceNote(text) {
 }
 
 // ==========================================
+// SAFE MARKDOWN MESSAGE RENDERER
+// ==========================================
+
+function escapeHTML(text) {
+  return String(text)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#039;");
+}
+
+function formatMessage(text) {
+
+  let source = String(text ?? "");
+
+  // Convert HTML line breaks
+  source = source.replace(/<br\s*\/?>/gi, "\n");
+
+  // Escape HTML for safety
+  source = escapeHTML(source);
+
+  // Remove code block formatting and preserve code
+  source = source.replace(
+    /```(\w*)\n?([\s\S]*?)```/g,
+    (_, language, code) =>
+      `<pre class="code-block"><code>${code.trim()}</code></pre>`
+  );
+
+  const lines = source.split("\n");
+  let html = "";
+  let inList = false;
+  let listType = "";
+
+  function closeList() {
+    if (inList) {
+      html += `</${listType}>`;
+      inList = false;
+      listType = "";
+    }
+  }
+
+  function inlineFormat(text) {
+    return text
+      .replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>")
+      .replace(/__(.*?)__/g, "<strong>$1</strong>")
+      .replace(/\*(.*?)\*/g, "<em>$1</em>")
+      .replace(/`([^`]+)`/g, "<code>$1</code>");
+  }
+
+  for (const rawLine of lines) {
+
+    const line = rawLine.trim();
+
+    if (!line) {
+      closeList();
+      continue;
+    }
+
+    // Preserve code blocks
+    if (line.startsWith('<pre class="code-block">')) {
+      closeList();
+      html += line;
+      continue;
+    }
+
+    // Headings
+    const heading = line.match(/^(#{1,3})\s+(.+)$/);
+
+    if (heading) {
+      closeList();
+      const level = heading[1].length;
+      html += `<h${level}>${inlineFormat(heading[2])}</h${level}>`;
+      continue;
+    }
+
+    // Remove Markdown table separator
+    if (/^\|?[\s:|-]+\|?$/.test(line) && line.includes("---")) {
+      continue;
+    }
+
+    // Tables
+    if (line.startsWith("|") && line.endsWith("|")) {
+      closeList();
+
+      const cells = line
+        .slice(1, -1)
+        .split("|")
+        .map(cell => cell.trim());
+
+      html += `<div class="table-row">${cells
+        .map(cell => `<span>${inlineFormat(cell)}</span>`)
+        .join("")}</div>`;
+
+      continue;
+    }
+
+    // Bullet lists
+    const bullet = line.match(/^[-*+]\s+(.+)$/);
+
+    if (bullet) {
+      if (!inList || listType !== "ul") {
+        closeList();
+        html += "<ul>";
+        inList = true;
+        listType = "ul";
+      }
+
+      html += `<li>${inlineFormat(bullet[1])}</li>`;
+      continue;
+    }
+
+    // Numbered lists
+    const numbered = line.match(/^\d+[.)]\s+(.+)$/);
+
+    if (numbered) {
+      if (!inList || listType !== "ol") {
+        closeList();
+        html += "<ol>";
+        inList = true;
+        listType = "ol";
+      }
+
+      html += `<li>${inlineFormat(numbered[1])}</li>`;
+      continue;
+    }
+
+    closeList();
+
+    html += `<p>${inlineFormat(line)}</p>`;
+  }
+
+  closeList();
+
+  return html;
+}
+
+
+// ==========================================
 // MESSAGE DISPLAY
 // ==========================================
 
@@ -70,7 +209,11 @@ function addMessage(text, sender = "assistant") {
 
   message.className = `message ${sender}`;
 
-  message.textContent = cleanResponse(text);
+  if (sender === "assistant") {
+    message.innerHTML = formatMessage(text);
+  } else {
+    message.textContent = text;
+  }
 
   messages.appendChild(message);
 
