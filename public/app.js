@@ -38,7 +38,9 @@ function addMessage(text, sender = "assistant") {
 
   return message;
 }
-function speakText(text) {
+    );
+
+    function speakText(text) {
 
 if (!("speechSynthesis" in window)) return;
 
@@ -48,10 +50,11 @@ let cleanText = String(text);
 
 cleanText = cleanText.replace(/"[\s\S]*?"/g, " ");
 cleanText = cleanText.replace(/^#{1,6}\s*/gm, "");
-cleanText = cleanText.replace(/**(.?)**/g, "$1");
-cleanText = cleanText.replace(/*(.?)*/g, "$1");
-cleanText = cleanText.replace(/"([^"]+)`/g, "$1");
-cleanText = cleanText.replace(/|/g, ", ");
+cleanText = cleanText.replaceAll("**", "");
+cleanText = cleanText.replaceAll("*", "");
+cleanText = cleanText.replaceAll("__", "");
+cleanText = cleanText.replaceAll("`", "");
+cleanText = cleanText.replaceAll("|", ", ");
 cleanText = cleanText.replace(/\s+/g, " ").trim();
 
 const speech = new SpeechSynthesisUtterance(cleanText);
@@ -61,229 +64,13 @@ speech.rate = 0.92;
 speech.pitch = 0.95;
 speech.volume = 1;
 
-const voices = window.speechSynthesis.getVoices();
-
-const preferredVoice = voices.find(voice =>
-voice.lang === "en-US" &&
-/natural|neural|premium|enhanced/i.test(voice.name)
-);
-
-if (preferredVoice) {
-speech.voice = preferredVoice;
-}
-
 speech.onstart = () => setStatus("SPEAKING");
 speech.onend = () => setStatus("STANDBY");
 speech.onerror = () => setStatus("STANDBY");
 
 window.speechSynthesis.speak(speech);
-}
-
-async function sendMessage(text) {
-  if (!text.trim() || isSending) return;
-
-  isSending = true;
-
-  addMessage(text, "user");
-
-  input.value = "";
-
-  setStatus("PROCESSING");
-
-  const loading = addMessage("JARVIS is thinking...", "assistant");
-
-  try {
-
-    const response = await fetch("/api/chat", {
-      method: "POST",
-
-      headers: {
-        "Content-Type": "application/json"
-      },
-
-      body: JSON.stringify({
-  message: text,
-  history: conversationHistory
-})
-    });
-
-    const data = await response.json();
-
-    if (!response.ok) {
-      throw new Error(data.error || "AI request failed.");
     }
 
-    const reply = data.reply;
-    conversationHistory.push(
-  { role: "user", content: text },
-  { role: "assistant", content: reply }
-);
-
-conversationHistory = conversationHistory.slice(
-  -MAX_HISTORY_MESSAGES
-);
-
-    if (!reply) {
-      throw new Error("JARVIS returned an empty response.");
-    }
-
-    const formattedReply = reply
-  .replace(/\*\*(.*?)\*\*/g, "$1")
-  .replace(/\*(.*?)\*/g, "$1")
-  .replace(/__(.*?)__/g, "$1")
-  .replace(/~~(.*?)~~/g, "$1");
-
-loading.textContent = formattedReply;
-
-    setStatus("STANDBY");
-
-    speakText(reply);
-
-  } catch (error) {
-
-    console.error("JARVIS ERROR:", error);
-
-    loading.textContent =
-      "Sorry, something went wrong. " + error.message;
-
-    setStatus("ERROR");
-
-  } finally {
-
-    isSending = false;
-
-  }
-}
-
-
-if (form) {
-
-  form.addEventListener("submit", (event) => {
-
-    event.preventDefault();
-
-    const text = input.value.trim();
-
-    if (!text) return;
-
-    sendMessage(text);
-
-  });
-
-}
-
-const SpeechRecognition =
-  window.SpeechRecognition ||
-  window.webkitSpeechRecognition;
-
-if (SpeechRecognition) {
-
-  recognition = new SpeechRecognition();
-
-  recognition.lang = "en-US";
-  recognition.continuous = false;
-  recognition.interimResults = false;
-
-  recognition.onstart = () => {
-
-    listening = true;
-
-    setStatus("LISTENING");
-
-    if ($("voiceNote")) {
-      $("voiceNote").textContent = "Listening...";
-    }
-
-  };
-
-  recognition.onresult = (event) => {
-
-    const spokenText =
-      event.results[0][0].transcript;
-
-    input.value = spokenText;
-
-    if (handsFree) {
-      sendMessage(spokenText);
-    }
-
-  };
-
-  recognition.onerror = (event) => {
-
-    console.error("VOICE ERROR:", event.error);
-
-    setStatus("STANDBY");
-
-    if ($("voiceNote")) {
-      $("voiceNote").textContent =
-        "Voice recognition error: " + event.error;
-    }
-
-  };
-
-  recognition.onend = () => {
-
-    listening = false;
-
-    if (!isSending) {
-      setStatus("STANDBY");
-    }
-
-  };
-
-}
-
-if ($("voiceButton")) {
-
-  $("voiceButton").addEventListener("click", () => {
-
-    if (!recognition) {
-
-      $("voiceNote").textContent =
-        "Speech recognition is not supported.";
-
-      return;
-
-    }
-
-    if (listening) {
-
-      recognition.stop();
-
-      return;
-
-    }
-
-    handsFree = true;
-
-    recognition.start();
-
-  });
-
-}
-
-
-if ($("clearButton")) {
-
-  $("clearButton").addEventListener("click", () => {
-
-    if (messages) {
-      messages.innerHTML = "";
-    }
-conversationHistory = [];
-    
-    if (window.speechSynthesis) {
-      window.speechSynthesis.cancel();
-    }
-
-    addMessage("JARVIS systems online. How may I assist you?");
-
-    setStatus("STANDBY");
-
-  });
-
-}
 
 function updateClock() {
 
