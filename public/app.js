@@ -420,6 +420,7 @@ async function sendMessage(text) {
     }
 
     const reply = data.reply;
+    lastAssistantReply = cleanResponse(reply);
 
     if (!reply || typeof reply !== "string") {
 
