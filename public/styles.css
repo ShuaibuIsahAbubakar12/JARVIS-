@@ -10,3 +10,168 @@ h1{font-size:clamp(26px,4vw,39px);font-weight:400;letter-spacing:1px;margin:22px
 @keyframes spin{to{transform:rotate(360deg)}}@keyframes pulse{50%{transform:scale(1.13);opacity:.45}}
 @media(max-width:760px){.topbar{height:65px;padding:0 5vw}.top-info{font-size:8px;gap:6px}.layout{grid-template-columns:1fr;gap:24px;padding:28px 0}.reactor{margin:20px auto 16px;width:min(245px,62vw);height:min(245px,62vw)}h1{font-size:28px;margin-top:15px}.console{min-height:340px}.messages{max-height:210px}.footer{font-size:7px;gap:8px}.footer span:nth-child(2){display:none}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important}}
+/* ==========================================
+JARVIS ADVANCED CHAT RESPONSE DESIGN
+========================================== */
+
+.messages {
+padding: 22px;
+flex: 1;
+max-height: 65vh;
+min-height: 340px;
+overflow-y: auto;
+scroll-behavior: smooth;
+}
+
+.message {
+margin-bottom: 24px;
+max-width: 100%;
+font-size: 14px;
+line-height: 1.85;
+overflow-wrap: anywhere;
+color: #dceaf3;
+}
+
+.message.assistant {
+padding: 4px 2px 14px;
+text-align: left;
+}
+
+.message.assistant h1,
+.message.assistant h2,
+.message.assistant h3 {
+color: #53eaff;
+line-height: 1.4;
+margin: 24px 0 12px;
+font-weight: 650;
+letter-spacing: .2px;
+}
+
+.message.assistant h1 {
+font-size: 23px;
+}
+
+.message.assistant h2 {
+font-size: 19px;
+}
+
+.message.assistant h3 {
+font-size: 16px;
+}
+
+.message.assistant p {
+margin: 10px 0 16px;
+color: #d5e5ef;
+}
+
+.message.assistant strong {
+color: #ffffff;
+font-weight: 700;
+}
+
+.message.assistant ul,
+.message.assistant ol {
+padding-left: 25px;
+margin: 12px 0 20px;
+}
+
+.message.assistant li {
+padding-left: 5px;
+margin: 9px 0;
+line-height: 1.8;
+}
+
+.message.assistant li::marker {
+color: #53eaff;
+}
+
+.message.assistant code {
+background: #10283a;
+color: #70eaff;
+padding: 3px 7px;
+border-radius: 5px;
+font-size: .9em;
+}
+
+.message.assistant .code-block {
+background: #020a12;
+border: 1px solid #53eaff30;
+border-radius: 10px;
+padding: 16px;
+overflow-x: auto;
+margin: 15px 0;
+white-space: pre-wrap;
+}
+
+.message.assistant .code-block code {
+background: none;
+padding: 0;
+color: #a9e8ff;
+}
+
+.message.assistant .table-row {
+display: grid;
+grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+border-bottom: 1px solid #53eaff25;
+gap: 12px;
+padding: 12px 8px;
+line-height: 1.6;
+}
+
+.message.assistant .table-row:first-of-type {
+color: #53eaff;
+font-weight: 700;
+background: #0c2638;
+border-radius: 7px;
+}
+
+.message.user {
+width: fit-content;
+max-width: 85%;
+margin-left: auto;
+padding: 12px 16px;
+border: 1px solid #168dff55;
+border-radius: 14px 14px 3px 14px;
+background: linear-gradient(135deg, #0b2940, #092035);
+color: #eafaff;
+text-align: left;
+}
+
+.message.user p {
+margin: 0;
+}
+
+.messages::-webkit-scrollbar {
+width: 5px;
+}
+
+.messages::-webkit-scrollbar-thumb {
+background: #168dff66;
+border-radius: 10px;
+}
+
+@media(max-width:760px) {
+.messages {
+padding: 16px;
+max-height: 60vh;
+min-height: 300px;
+}
+
+.message {
+font-size: 14px;
+line-height: 1.8;
+}
+
+.message.assistant h1 {
+font-size: 21px;
+}
+
+.message.assistant h2 {
+font-size: 18px;
+}
+
+.message.assistant .table-row {
+gap: 7px;
+font-size: 12px;
+}
+}
