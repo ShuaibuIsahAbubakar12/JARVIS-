@@ -688,7 +688,7 @@ if ($("voiceButton")) {
 
     }
 
-    handsFree = true;
+    handsFree = false;
 
     try {
 
