@@ -690,6 +690,51 @@ if ($("voiceButton")) {
 
 }
 
+// ==========================================
+// HANDS-FREE MODE BUTTON
+// ==========================================
+
+const handsFreeButton = $("handsFreeButton");
+
+if (handsFreeButton) {
+
+  handsFreeButton.addEventListener("click", () => {
+
+    if (!recognition) {
+      $("voiceNote").textContent =
+        "Voice recognition is not supported.";
+      return;
+    }
+
+    handsFree = !handsFree;
+
+    if (handsFree) {
+
+      handsFreeButton.textContent = "HANDS-FREE: ON";
+
+      $("voiceNote").textContent =
+        "Hands-free mode activated.";
+
+      startHandsFreeListening();
+
+    } else {
+
+      handsFreeButton.textContent = "HANDS-FREE MODE";
+
+      if (listening) {
+        recognition.stop();
+      }
+
+      $("voiceNote").textContent =
+        "Hands-free mode disabled.";
+
+      setStatus("STANDBY");
+
+    }
+
+  });
+
+}
 
 // ==========================================
 // CLEAR CHAT AND MEMORY
