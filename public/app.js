@@ -245,7 +245,125 @@ if ($("stopButton")) {
 
 }
 
+// ==========================================
+// JARVIS SMART COMMAND ENGINE
+// ==========================================
 
+let lastAssistantReply = "";
+
+function handleSmartCommand(text) {
+
+  const command = text.toLowerCase().trim();
+
+  // STOP SPEAKING
+  if (
+    command === "stop speaking" ||
+    command === "stop talking" ||
+    command === "be quiet"
+  ) {
+
+    stopSpeaking();
+
+    addMessage("Speaking stopped.", "assistant");
+
+    return true;
+  }
+
+  // CURRENT TIME
+  if (
+    command === "what time is it" ||
+    command === "tell me the time"
+  ) {
+
+    const time = new Date().toLocaleTimeString("en-US", {
+      hour: "2-digit",
+      minute: "2-digit"
+    });
+
+    const reply = "The current time is " + time;
+
+    addMessage(reply, "assistant");
+
+    speakText(reply);
+
+    return true;
+  }
+
+  // CURRENT DATE
+  if (
+    command === "what is today's date" ||
+    command === "what's today's date" ||
+    command === "tell me today's date"
+  ) {
+
+    const date = new Date().toLocaleDateString("en-US", {
+      weekday: "long",
+      year: "numeric",
+      month: "long",
+      day: "numeric"
+    });
+
+    const reply = "Today is " + date;
+
+    addMessage(reply, "assistant");
+
+    speakText(reply);
+
+    return true;
+  }
+
+  // REPEAT LAST RESPONSE
+  if (
+    command === "repeat that" ||
+    command === "repeat your last answer"
+  ) {
+
+    if (lastAssistantReply) {
+
+      addMessage(lastAssistantReply, "assistant");
+
+      speakText(lastAssistantReply);
+
+    } else {
+
+      const reply = "There is no previous answer to repeat.";
+
+      addMessage(reply, "assistant");
+
+      speakText(reply);
+
+    }
+
+    return true;
+  }
+
+  // CLEAR CONVERSATION
+  if (
+    command === "clear conversation" ||
+    command === "clear chat"
+  ) {
+
+    stopSpeaking();
+
+    conversationHistory = [];
+
+    if (messages) {
+      messages.innerHTML = "";
+    }
+
+    const reply = "Conversation cleared. How may I assist you?";
+
+    addMessage(reply, "assistant");
+
+    speakText(reply);
+
+    setStatus("STANDBY");
+
+    return true;
+  }
+
+  return false;
+}
 // ==========================================
 // SEND MESSAGE TO GROQ AI
 // ==========================================
