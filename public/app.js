@@ -630,16 +630,26 @@ if (SpeechRecognition) {
 
   recognition.onend = () => {
 
-    listening = false;
+  listening = false;
 
-    if (!isSending) {
+  if (handsFree && !isSending) {
 
-      setStatus("STANDBY");
+    setStatus("STANDBY");
 
+    if (
+      !("speechSynthesis" in window) ||
+      !window.speechSynthesis.speaking
+    ) {
+      scheduleHandsFreeListening();
     }
 
-  };
+  } else if (!isSending) {
 
+    setStatus("STANDBY");
+
+  }
+
+  };
 }
 
 
