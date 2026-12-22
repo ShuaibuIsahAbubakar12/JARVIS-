@@ -312,30 +312,32 @@ function handleSmartCommand(text) {
     return true;
   }
 
-  // REPEAT LAST RESPONSE
-  if (
-    command === "repeat that" ||
-    command === "repeat your last answer"
-  ) {
+// REPEAT LAST RESPONSE
+if (
+  command === "repeat that" ||
+  command === "repeat" ||
+  command === "repeat last answer" ||
+  command === "repeat your last answer"
+) {
 
-    if (lastAssistantReply) {
+  if (lastAssistantReply.trim()) {
 
-      addMessage(lastAssistantReply, "assistant");
+    addMessage(lastAssistantReply, "assistant");
 
-      speakText(lastAssistantReply);
+    speakText(lastAssistantReply);
 
-    } else {
+  } else {
 
-      const reply = "There is no previous answer to repeat.";
+    const reply = "I don't have a previous response to repeat.";
 
-      addMessage(reply, "assistant");
+    addMessage(reply, "assistant");
 
-      speakText(reply);
+    speakText(reply);
 
-    }
-
-    return true;
   }
+
+  return true;
+}
 
   // CLEAR CONVERSATION
   if (
