@@ -1,3 +1,7 @@
+// ==========================================
+// JARVIS AI ASSISTANT - COMPLETE APP.JS
+// ==========================================
+
 const $ = (id) => document.getElementById(id);
 
 const messages = $("messages");
@@ -5,14 +9,28 @@ const form = $("chatForm");
 const input = $("messageInput");
 const reactor = $("reactor");
 
+// ==========================================
+// GLOBAL VARIABLES
+// ==========================================
+
 let recognition = null;
 let listening = false;
 let handsFree = false;
 let isSending = false;
+
 let conversationHistory = [];
 const MAX_HISTORY_MESSAGES = 20;
 
+let currentSpeech = null;
+let selectedVoice = null;
+
+
+// ==========================================
+// REACTOR STATUS
+// ==========================================
+
 function setStatus(status) {
+
   const state = $("reactorState");
 
   if (state) {
@@ -22,14 +40,22 @@ function setStatus(status) {
   if (reactor) {
     reactor.dataset.state = status.toLowerCase();
   }
+
 }
 
+
+// ==========================================
+// CHAT MESSAGE DISPLAY
+// ==========================================
+
 function addMessage(text, sender = "assistant") {
-  if (!messages) return;
+
+  if (!messages) return null;
 
   const message = document.createElement("div");
 
   message.className = `message ${sender}`;
+
   message.textContent = text;
 
   messages.appendChild(message);
@@ -37,40 +63,514 @@ function addMessage(text, sender = "assistant") {
   messages.scrollTop = messages.scrollHeight;
 
   return message;
+
 }
-    );
 
-    function speakText(text) {
 
-if (!("speechSynthesis" in window)) return;
+// ==========================================
+// CLEAN AI RESPONSE
+// ==========================================
 
-window.speechSynthesis.cancel();
+function cleanResponse(text) {
 
-let cleanText = String(text);
+  return String(text)
 
-cleanText = cleanText.replace(/"[\s\S]*?"/g, " ");
-cleanText = cleanText.replace(/^#{1,6}\s*/gm, "");
-cleanText = cleanText.replaceAll("**", "");
-cleanText = cleanText.replaceAll("*", "");
-cleanText = cleanText.replaceAll("__", "");
-cleanText = cleanText.replaceAll("`", "");
-cleanText = cleanText.replaceAll("|", ", ");
-cleanText = cleanText.replace(/\s+/g, " ").trim();
+    .replace(/```[\s\S]*?```/g, "Code omitted.")
 
-const speech = new SpeechSynthesisUtterance(cleanText);
+    .replace(/^#{1,6}\s*/gm, "")
 
-speech.lang = "en-US";
-speech.rate = 0.92;
-speech.pitch = 0.95;
-speech.volume = 1;
+    .replace(/\*\*(.*?)\*\*/g, "$1")
 
-speech.onstart = () => setStatus("SPEAKING");
-speech.onend = () => setStatus("STANDBY");
-speech.onerror = () => setStatus("STANDBY");
+    .replace(/\*(.*?)\*/g, "$1")
 
-window.speechSynthesis.speak(speech);
+    .replace(/__(.*?)__/g, "$1")
+
+    .replace(/~~(.*?)~~/g, "$1")
+
+    .replace(/`([^`]+)`/g, "$1")
+
+    .trim();
+
+}
+
+
+// ==========================================
+// NATURAL VOICE SELECTION
+// ==========================================
+
+function loadVoices() {
+
+  if (!("speechSynthesis" in window)) return;
+
+  const voices = window.speechSynthesis.getVoices();
+
+  if (!voices.length) return;
+
+  selectedVoice =
+
+    voices.find(voice =>
+      voice.lang === "en-US" &&
+      voice.default
+    ) ||
+
+    voices.find(voice =>
+      voice.lang === "en-US"
+    ) ||
+
+    voices.find(voice =>
+      voice.lang.startsWith("en")
+    ) ||
+
+    null;
+
+}
+
+if ("speechSynthesis" in window) {
+
+  loadVoices();
+
+  window.speechSynthesis.onvoiceschanged = loadVoices;
+
+}
+
+
+// ==========================================
+// JARVIS SPEECH OUTPUT
+// ==========================================
+
+function speakText(text) {
+
+  if (!("speechSynthesis" in window)) {
+
+    const note = $("voiceNote");
+
+    if (note) {
+      note.textContent = "Speech output is not supported.";
     }
 
+    return;
+
+  }
+
+  window.speechSynthesis.cancel();
+
+  let cleanText = cleanResponse(text);
+
+  cleanText = cleanText
+
+    .replace(/\|/g, ", ")
+
+    .replace(/[•]/g, "")
+
+    .replace(/\s*[-–—]\s*/g, ", ")
+
+    .replace(/\s+/g, " ")
+
+    .trim();
+
+  if (!cleanText) return;
+
+  const speech = new SpeechSynthesisUtterance(cleanText);
+
+  currentSpeech = speech;
+
+  speech.lang = "en-US";
+
+  speech.rate = 0.92;
+
+  speech.pitch = 0.95;
+
+  speech.volume = 1;
+
+  if (selectedVoice) {
+    speech.voice = selectedVoice;
+  }
+
+  speech.onstart = () => {
+
+    setStatus("SPEAKING");
+
+  };
+
+  speech.onend = () => {
+
+    currentSpeech = null;
+
+    if (!listening && !isSending) {
+      setStatus("STANDBY");
+    }
+
+  };
+
+  speech.onerror = (event) => {
+
+    console.error("SPEECH ERROR:", event.error);
+
+    currentSpeech = null;
+
+    if (!listening && !isSending) {
+      setStatus("STANDBY");
+    }
+
+  };
+
+  window.speechSynthesis.speak(speech);
+
+}
+
+
+// ==========================================
+// STOP SPEAKING
+// ==========================================
+
+function stopSpeaking() {
+
+  if ("speechSynthesis" in window) {
+
+    window.speechSynthesis.cancel();
+
+  }
+
+  currentSpeech = null;
+
+  if (!listening && !isSending) {
+    setStatus("STANDBY");
+  }
+
+}
+
+if ($("stopButton")) {
+
+  $("stopButton").addEventListener("click", stopSpeaking);
+
+}
+
+
+// ==========================================
+// SEND MESSAGE TO GROQ AI
+// ==========================================
+
+async function sendMessage(text) {
+
+  if (!text || !text.trim() || isSending) return;
+
+  isSending = true;
+
+  stopSpeaking();
+
+  addMessage(text, "user");
+
+  if (input) {
+    input.value = "";
+  }
+
+  setStatus("PROCESSING");
+
+  const loading = addMessage(
+    "JARVIS is thinking...",
+    "assistant"
+  );
+
+  try {
+
+    const response = await fetch("/api/chat", {
+
+      method: "POST",
+
+      headers: {
+        "Content-Type": "application/json"
+      },
+
+      body: JSON.stringify({
+
+        message: text,
+
+        history: conversationHistory
+
+      })
+
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+
+      throw new Error(
+        data.error || "AI request failed."
+      );
+
+    }
+
+    const reply = data.reply;
+
+    if (!reply || typeof reply !== "string") {
+
+      throw new Error("JARVIS returned an empty response.");
+
+    }
+
+    // Save conversation memory
+
+    conversationHistory.push(
+
+      {
+        role: "user",
+        content: text
+      },
+
+      {
+        role: "assistant",
+        content: reply
+      }
+
+    );
+
+    conversationHistory = conversationHistory.slice(
+      -MAX_HISTORY_MESSAGES
+    );
+
+    // Display clean response
+
+    const formattedReply = cleanResponse(reply);
+
+    if (loading) {
+      loading.textContent = formattedReply;
+    }
+
+    setStatus("STANDBY");
+
+    // Speak response
+
+    speakText(reply);
+
+  } catch (error) {
+
+    console.error("JARVIS ERROR:", error);
+
+    if (loading) {
+
+      loading.textContent =
+        "Sorry, something went wrong. " + error.message;
+
+    }
+
+    setStatus("ERROR");
+
+  } finally {
+
+    isSending = false;
+
+  }
+
+}
+
+
+// ==========================================
+// CHAT FORM
+// ==========================================
+
+if (form) {
+
+  form.addEventListener("submit", (event) => {
+
+    event.preventDefault();
+
+    if (!input) return;
+
+    const text = input.value.trim();
+
+    if (!text) return;
+
+    sendMessage(text);
+
+  });
+
+}
+
+
+// ==========================================
+// VOICE RECOGNITION
+// ==========================================
+
+const SpeechRecognition =
+
+  window.SpeechRecognition ||
+
+  window.webkitSpeechRecognition;
+
+
+if (SpeechRecognition) {
+
+  recognition = new SpeechRecognition();
+
+  recognition.lang = "en-US";
+
+  recognition.continuous = false;
+
+  recognition.interimResults = false;
+
+
+  recognition.onstart = () => {
+
+    listening = true;
+
+    setStatus("LISTENING");
+
+    const note = $("voiceNote");
+
+    if (note) {
+      note.textContent = "Listening...";
+    }
+
+  };
+
+
+  recognition.onresult = (event) => {
+
+    const spokenText =
+      event.results[0][0].transcript;
+
+    if (input) {
+      input.value = spokenText;
+    }
+
+    if (handsFree) {
+
+      sendMessage(spokenText);
+
+    }
+
+  };
+
+
+  recognition.onerror = (event) => {
+
+    console.error("VOICE ERROR:", event.error);
+
+    listening = false;
+
+    setStatus("STANDBY");
+
+    const note = $("voiceNote");
+
+    if (note) {
+
+      note.textContent =
+        "Voice recognition error: " + event.error;
+
+    }
+
+  };
+
+
+  recognition.onend = () => {
+
+    listening = false;
+
+    if (!isSending) {
+
+      setStatus("STANDBY");
+
+    }
+
+  };
+
+}
+
+
+// ==========================================
+// VOICE BUTTON
+// ==========================================
+
+if ($("voiceButton")) {
+
+  $("voiceButton").addEventListener("click", () => {
+
+    if (!recognition) {
+
+      const note = $("voiceNote");
+
+      if (note) {
+
+        note.textContent =
+          "Speech recognition is not supported by this browser.";
+
+      }
+
+      return;
+
+    }
+
+    if (listening) {
+
+      recognition.stop();
+
+      return;
+
+    }
+
+    handsFree = true;
+
+    try {
+
+      recognition.start();
+
+    } catch (error) {
+
+      console.error("Recognition start error:", error);
+
+    }
+
+  });
+
+}
+
+
+// ==========================================
+// CLEAR CHAT AND MEMORY
+// ==========================================
+
+if ($("clearButton")) {
+
+  $("clearButton").addEventListener("click", () => {
+
+    stopSpeaking();
+
+    if (recognition && listening) {
+
+      recognition.stop();
+
+    }
+
+    if (messages) {
+
+      messages.innerHTML = "";
+
+    }
+
+    conversationHistory = [];
+
+    addMessage(
+      "JARVIS systems online. How may I assist you?",
+      "assistant"
+    );
+
+    setStatus("STANDBY");
+
+    const note = $("voiceNote");
+
+    if (note) {
+      note.textContent = "Conversation cleared.";
+    }
+
+  });
+
+}
+
+
+// ==========================================
+// LIVE CLOCK
+// ==========================================
 
 function updateClock() {
 
@@ -79,10 +579,15 @@ function updateClock() {
   if ($("clock")) {
 
     $("clock").textContent =
+
       now.toLocaleTimeString("en-US", {
+
         hour: "2-digit",
+
         minute: "2-digit",
+
         second: "2-digit"
+
       });
 
   }
@@ -90,11 +595,17 @@ function updateClock() {
   if ($("dateLabel")) {
 
     $("dateLabel").textContent =
+
       now.toLocaleDateString("en-US", {
+
         weekday: "long",
+
         year: "numeric",
+
         month: "long",
+
         day: "numeric"
+
       });
 
   }
@@ -105,6 +616,11 @@ updateClock();
 
 setInterval(updateClock, 1000);
 
+
+// ==========================================
+// SERVER CONNECTION
+// ==========================================
+
 async function checkConnection() {
 
   try {
@@ -114,41 +630,59 @@ async function checkConnection() {
     const data = await response.json();
 
     if (!response.ok || data.status !== "ok") {
+
       throw new Error("Server unavailable");
+
     }
 
     if ($("connection")) {
+
       $("connection").textContent =
+
         data.aiConfigured
+
           ? "AI SYSTEM ONLINE"
+
           : "AI KEY NOT CONFIGURED";
+
     }
 
   } catch (error) {
 
-    console.error(error);
+    console.error("CONNECTION ERROR:", error);
 
     if ($("connection")) {
+
       $("connection").textContent =
         "CONNECTION OFFLINE";
+
     }
 
   }
 
 }
 
+
+// ==========================================
+// INITIALIZE JARVIS
+// ==========================================
+
 function initializeJarvis() {
 
   setStatus("STANDBY");
 
   if ($("greeting")) {
+
     $("greeting").textContent =
       "Good day. I am JARVIS.";
+
   }
 
   if ($("subtitle")) {
+
     $("subtitle").textContent =
       "Your personal AI assistant.";
+
   }
 
   if (messages && messages.children.length === 0) {
@@ -163,6 +697,11 @@ function initializeJarvis() {
   checkConnection();
 
 }
+
+
+// ==========================================
+// START SYSTEM
+// ==========================================
 
 initializeJarvis();
 
