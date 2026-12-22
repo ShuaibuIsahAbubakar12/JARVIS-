@@ -70,39 +70,84 @@ function addMessage(text, sender = "assistant") {
 
   message.className = `message ${sender}`;
 
-  message.textContent = text;
+  message.textContent = cleanResponse(text);
 
   messages.appendChild(message);
 
   messages.scrollTop = messages.scrollHeight;
 
   return message;
-
 }
 
+
 // ==========================================
-// CLEAN AI RESPONSE
+// ADVANCED AI RESPONSE CLEANER
 // ==========================================
 
 function cleanResponse(text) {
 
-  return String(text)
+  let result = String(text ?? "");
 
-    .replace(/```[\s\S]*?```/g, "Code omitted.")
+  // Remove code blocks
+  result = result.replace(/```[\s\S]*?```/g, "Code omitted.");
 
-    .replace(/^#{1,6}\s*/gm, "")
+  // Convert HTML line breaks into real line breaks
+  result = result.replace(/<br\s*\/?>/gi, "\n");
 
-    .replace(/\*\*(.*?)\*\*/g, "$1")
+  // Convert common HTML block endings into line breaks
+  result = result.replace(/<\/(p|div|li|h[1-6]|tr)>/gi, "\n");
 
-    .replace(/\*(.*?)\*/g, "$1")
+  // Remove remaining HTML tags
+  result = result.replace(/<[^>]*>/g, "");
 
-    .replace(/__(.*?)__/g, "$1")
+  // Decode HTML entities
+  const decoder = document.createElement("textarea");
+  decoder.innerHTML = result;
+  result = decoder.value;
 
-    .replace(/~~(.*?)~~/g, "$1")
+  // Remove Markdown table separator rows
+  result = result.replace(
+    /^\s*\|?\s*:?-{3,}:?\s*(\|\s*:?-{3,}:?\s*)+\|?\s*$/gm,
+    ""
+  );
 
-    .replace(/`([^`]+)`/g, "$1")
+  // Convert Markdown table rows into readable text
+  result = result.replace(/^\s*\|(.+)\|\s*$/gm, (row) => {
+    return row
+      .split("|")
+      .map(cell => cell.trim())
+      .filter(Boolean)
+      .join("  —  ");
+  });
 
-    .trim();
+  // Remove Markdown headings
+  result = result.replace(/^#{1,6}\s*/gm, "");
+
+  // Remove bold and italic formatting
+  result = result.replace(/\*\*(.*?)\*\*/gs, "$1");
+  result = result.replace(/\*(.*?)\*/gs, "$1");
+  result = result.replace(/__(.*?)__/gs, "$1");
+  result = result.replace(/_(.*?)_/gs, "$1");
+
+  // Remove strikethrough
+  result = result.replace(/~~(.*?)~~/gs, "$1");
+
+  // Remove inline code formatting
+  result = result.replace(/`([^`]+)`/g, "$1");
+
+  // Convert Markdown links into readable text
+  result = result.replace(/\[([^\]]+)\]\([^)]+\)/g, "$1");
+
+  // Remove unnecessary horizontal lines
+  result = result.replace(/^\s*[-*_]{3,}\s*$/gm, "");
+
+  // Clean excessive spaces
+  result = result.replace(/[ \t]{2,}/g, " ");
+
+  // Clean excessive empty lines
+  result = result.replace(/\n{3,}/g, "\n\n");
+
+  return result.trim();
 
 }
 
