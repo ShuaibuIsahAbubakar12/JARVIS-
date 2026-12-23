@@ -652,7 +652,7 @@ async function sendMessage(text) {
 
   try {
 
-    const response = await fetch("/api/chat", {
+    const response = await fetch(`${API_BASE}/api/chat`, {
 
       method: "POST",
 
