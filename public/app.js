@@ -72,21 +72,35 @@ function escapeHTML(text) {
 }
 
 function formatMessage(text) {
-
   let source = String(text ?? "");
 
-  // Convert HTML line breaks
   source = source.replace(/<br\s*\/?>/gi, "\n");
 
-  // Escape HTML for safety
+  // Add line breaks before numbered sections
+  source = source.replace(
+    /\s+(?=(?:\d+[.)]\s+)(?:Hardware|Software|What Is|How They Work|Summary|User Action|Software Interpretation|System Call|Hardware Execution|Result)\b)/gi,
+    "\n"
+  );
+
+  // Add line breaks before common headings
+  source = source.replace(
+    /\s+(?=(?:Hardware vs\. Software|What Is Hardware\?|What Is Software\?|How They Work Together|Quick Overview)\b)/gi,
+    "\n"
+  );
+
+  // Separate bullet points
+  source = source.replace(/\s+[-*+]\s+(?=[A-Z])/g, "\n- ");
+
   source = escapeHTML(source);
 
-  // Remove code block formatting and preserve code
-  source = source.replace(
-    /```(\w*)\n?([\s\S]*?)```/g,
-    (_, language, code) =>
-      `<pre class="code-block"><code>${code.trim()}</code></pre>`
-  );
+  // Preserve inline formatting
+  function inlineFormat(value) {
+    return value
+      .replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>")
+      .replace(/__(.*?)__/g, "<strong>$1</strong>")
+      .replace(/\*(.*?)\*/g, "<em>$1</em>")
+      .replace(/`([^`]+)`/g, "<code>$1</code>");
+  }
 
   const lines = source.split("\n");
   let html = "";
@@ -101,27 +115,11 @@ function formatMessage(text) {
     }
   }
 
-  function inlineFormat(text) {
-    return text
-      .replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>")
-      .replace(/__(.*?)__/g, "<strong>$1</strong>")
-      .replace(/\*(.*?)\*/g, "<em>$1</em>")
-      .replace(/`([^`]+)`/g, "<code>$1</code>");
-  }
-
   for (const rawLine of lines) {
-
     const line = rawLine.trim();
 
     if (!line) {
       closeList();
-      continue;
-    }
-
-    // Preserve code blocks
-    if (line.startsWith('<pre class="code-block">')) {
-      closeList();
-      html += line;
       continue;
     }
 
@@ -135,7 +133,18 @@ function formatMessage(text) {
       continue;
     }
 
-    // Remove Markdown table separator
+    // Numbered section headings
+    const section = line.match(
+      /^\d+\.\s+(Hardware|Software|What Is|How They Work|Summary)\b(.*)$/i
+    );
+
+    if (section) {
+      closeList();
+      html += `<h3>${inlineFormat(section[1] + section[2])}</h3>`;
+      continue;
+    }
+
+    // Table separator
     if (/^\|?[\s:|-]+\|?$/.test(line) && line.includes("---")) {
       continue;
     }
@@ -144,15 +153,11 @@ function formatMessage(text) {
     if (line.startsWith("|") && line.endsWith("|")) {
       closeList();
 
-      const cells = line
-        .slice(1, -1)
+      const cells = line.slice(1, -1)
         .split("|")
-        .map(cell => cell.trim());
+        .map(cell => `<span>${inlineFormat(cell.trim())}</span>`);
 
-      html += `<div class="table-row">${cells
-        .map(cell => `<span>${inlineFormat(cell)}</span>`)
-        .join("")}</div>`;
-
+      html += `<div class="table-row">${cells.join("")}</div>`;
       continue;
     }
 
