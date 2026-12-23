@@ -27,7 +27,7 @@ jobs:
           java-version: 21
 
       - name: Install Dependencies
-        run: npm ci
+        run: npm install
 
       - name: Sync Capacitor
         run: npx cap sync android
