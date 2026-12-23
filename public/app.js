@@ -714,8 +714,7 @@ async function sendMessage(text) {
 
     if (loading) {
 
-      loading.textContent = cleanResponse(reply);
-
+      loading.innerHTML = formatMessage(reply);
     }
 
     setStatus("STANDBY");
