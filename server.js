@@ -133,8 +133,8 @@ Your goal is to provide intelligent, accurate and useful assistance.
         body: JSON.stringify({
           model: process.env.GROQ_MODEL || "openai/gpt-oss-20b",
           messages,
-          temperature: 0.7,
-          max_completion_tokens: 1024
+          temperature: 0.6,
+          max_completion_tokens: 2048
         })
       }
     );
