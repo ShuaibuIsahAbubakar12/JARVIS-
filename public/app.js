@@ -1,7 +1,7 @@
 // ==========================================
 // JARVIS AI ASSISTANT - COMPLETE APP.JS
 // ==========================================
-
+const API_BASE = "https://jarvis-1-pnpk.onrender.com";
 const $ = (id) => document.getElementById(id);
 
 const messages = $("messages");
