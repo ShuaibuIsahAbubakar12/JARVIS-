@@ -1133,26 +1133,18 @@ function initializeJarvis() {
   setStatus("STANDBY");
 
   if ($("greeting")) {
-
-    $("greeting").textContent =
-      "Good day. I am JARVIS.";
-
+    $("greeting").textContent = "Good day. I am JARVIS.";
   }
 
   if ($("subtitle")) {
-
-    $("subtitle").textContent =
-      "Your personal AI assistant.";
-
+    $("subtitle").textContent = "Your personal AI assistant.";
   }
 
   if (messages && messages.children.length === 0) {
-
     addMessage(
       "JARVIS systems online. How may I assist you?",
       "assistant"
     );
-
   }
 
   checkConnection();
