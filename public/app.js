@@ -2,6 +2,7 @@
 // JARVIS AI ASSISTANT - COMPLETE APP.JS
 // ==========================================
 const API_BASE = "https://jarvis-1-pnpk.onrender.com";
+console.log("JARVIS BUILD VERSION: 2026-12-24-01");
 const $ = (id) => document.getElementById(id);
 
 const messages = $("messages");
