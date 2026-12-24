@@ -1089,7 +1089,7 @@ async function checkConnection() {
 
   try {
 
-    const response = await fetch("/api/health");
+    const response = await fetch(`${API_BASE}/api/health`);
 
     const data = await response.json();
 
