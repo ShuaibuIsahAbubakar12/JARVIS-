@@ -47,6 +47,10 @@ app.use((req, res, next) => {
 
 app.use(helmet({ contentSecurityPolicy: false }));
 app.use(express.json({ limit: "32kb" }));
+app.use((req, res, next) => {
+  console.log("JARVIS REQUEST:", req.method, req.url);
+  next();
+});
 app.use(express.static(path.join(__dirname, "public")));
 
 app.get("/api/health", (req, res) => {
