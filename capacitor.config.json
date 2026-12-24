@@ -1,9 +1,5 @@
 {
   "appId": "com.thegreat.jarvis",
   "appName": "JARVIS",
-  "webDir": "public",
-  "server": {
-    "url": "https://jarvis-1-pnpk.onrender.com",
-    "cleartext": false
-  }
+  "webDir": "public"
 }
