@@ -670,7 +670,17 @@ async function sendMessage(text) {
 
     });
 
-    const data = await response.json();
+    const rawResponse = await response.text();
+
+let data;
+
+try {
+  data = JSON.parse(rawResponse);
+} catch (error) {
+  throw new Error(
+    `Server returned HTML or invalid JSON. Status: ${response.status}. Response: ${rawResponse.slice(0, 300)}`
+  );
+}
 
     if (!response.ok) {
 
