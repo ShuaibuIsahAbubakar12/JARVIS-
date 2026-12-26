@@ -420,6 +420,8 @@ async function stopSpeaking() {
 
 async function speakText(text) {
 
+  setVoiceNote("Platform: " + Capacitor.getPlatform() + " | Native: " + Capacitor.isNativePlatform());
+
   let cleanText = cleanResponse(text);
 
   cleanText = cleanText
