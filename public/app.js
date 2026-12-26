@@ -477,8 +477,11 @@ async function speakText(text) {
 
   // BROWSER VOICE
   if (!("speechSynthesis" in window)) {
-    setVoiceNote("Speech output is not supported.");
-    return;
+  setVoiceNote(
+    "Platform: " + Capacitor.getPlatform() +
+    " | Native: " + Capacitor.isNativePlatform()
+  );
+  return;
   }
 
   window.speechSynthesis.cancel();
