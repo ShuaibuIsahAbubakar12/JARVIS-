@@ -411,88 +411,107 @@ function stopSpeaking() {
 // AI SPEECH OUTPUT - CLEAN VERSION
 // ==========================================
 
-function speakText(text) {
+async function speakText(text) {
 
-if (!("speechSynthesis" in window)) {
-setVoiceNote("Speech output is not supported.");
-return;
-}
+  let cleanText = cleanResponse(text);
 
-window.speechSynthesis.cancel();
+  cleanText = cleanText
+    .replace(/[|•▪◦]/g, ", ")
+    .replace(/^\s*[-+]\s+/gm, "")
+    .replace(/^\s*\d+[.)]\s+/gm, "")
+    .replace(/\s+[–—]\s+/g, ". ")
+    .replace(/[ \t]+/g, " ")
+    .replace(/\n{2,}/g, ". ")
+    .replace(/\n/g, ", ")
+    .replace(/([.!?])\s*,/g, "$1")
+    .replace(/,{2,}/g, ",")
+    .replace(/\s+([,.!?])/g, "$1")
+    .trim();
 
-// Clean response before speaking
-let cleanText = cleanResponse(text);
+  if (!cleanText) {
+    if (handsFree) scheduleHandsFreeListening();
+    return;
+  }
 
-// Remove remaining formatting symbols
-cleanText = cleanText
-.replace(/[|•▪◦]/g, ", ")
-.replace(/^\s*[-+]\s+/gm, "")
-.replace(/^\s\d+[.)]\s+/gm, "")
-.replace(/\s+[–—]\s+/g, ". ")
-.replace(/[ \t]+/g, " ")
-.replace(/\n{2,}/g, ". ")
-.replace(/\n/g, ", ")
-.replace(/([.!?])\s*,/g, "$1")
-.replace(/,{2,}/g, ",")
-.replace(/\s+([,.!?])/g, "$1")
-.trim();
+  // ANDROID NATIVE VOICE
+  if (Capacitor.isNativePlatform()) {
 
-if (!cleanText) {
+    try {
+      window.speechSynthesis?.cancel();
 
-if (handsFree) {
-  scheduleHandsFreeListening();
-}
+      currentSpeech = null;
+      setStatus("SPEAKING");
 
-return;
+      await TextToSpeech.speak({
+        text: cleanText,
+        lang: "en-US",
+        rate: 0.92,
+        pitch: 0.95,
+        volume: 1.0
+      });
 
-}
+      if (handsFree) {
+        setStatus("STANDBY");
+        scheduleHandsFreeListening();
+      } else if (!listening && !isSending) {
+        setStatus("STANDBY");
+      }
 
-const speech = new SpeechSynthesisUtterance(cleanText);
+    } catch (error) {
+      console.error("ANDROID TTS ERROR:", error);
+      setVoiceNote("Android voice error: " + error.message);
+      setStatus("STANDBY");
+    }
 
-currentSpeech = speech;
+    return;
+  }
 
-speech.lang = "en-US";
-speech.rate = 0.92;
-speech.pitch = 0.95;
-speech.volume = 1;
+  // BROWSER VOICE
+  if (!("speechSynthesis" in window)) {
+    setVoiceNote("Speech output is not supported.");
+    return;
+  }
 
-if (selectedVoice) {
-speech.voice = selectedVoice;
-}
+  window.speechSynthesis.cancel();
 
-speech.onstart = () => {
-setStatus("SPEAKING");
-};
+  const speech = new SpeechSynthesisUtterance(cleanText);
 
-speech.onend = () => {
+  currentSpeech = speech;
 
-currentSpeech = null;
+  speech.lang = "en-US";
+  speech.rate = 0.92;
+  speech.pitch = 0.95;
+  speech.volume = 1;
 
-if (handsFree) {
-  setStatus("STANDBY");
-  scheduleHandsFreeListening();
-} else if (!listening && !isSending) {
-  setStatus("STANDBY");
-}
+  if (selectedVoice) {
+    speech.voice = selectedVoice;
+  }
 
-};
+  speech.onstart = () => setStatus("SPEAKING");
 
-speech.onerror = (event) => {
+  speech.onend = () => {
+    currentSpeech = null;
 
-console.error("SPEECH ERROR:", event.error);
+    if (handsFree) {
+      setStatus("STANDBY");
+      scheduleHandsFreeListening();
+    } else if (!listening && !isSending) {
+      setStatus("STANDBY");
+    }
+  };
 
-currentSpeech = null;
+  speech.onerror = (event) => {
+    console.error("SPEECH ERROR:", event.error);
+    currentSpeech = null;
 
-if (handsFree) {
-  scheduleHandsFreeListening();
-} else {
-  setStatus("STANDBY");
-}
+    if (handsFree) {
+      scheduleHandsFreeListening();
+    } else {
+      setStatus("STANDBY");
+    }
+  };
 
-};
-
-window.speechSynthesis.speak(speech);
-
+  window.speechSynthesis.speak(speech);
 }
 
 // ==========================================
