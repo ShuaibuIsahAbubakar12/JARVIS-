@@ -1,21 +1,23 @@
 {
-          "name": "jarvis-assistant",
-            "version": "1.0.0",
-              "private": true,
-                "type": "module",
-                  "scripts": {
-                      "start": "node server.js",
-                          "dev": "node --watch server.js"
-                            },
-                              "dependencies": {
-                                  "@capacitor/android": "^9.2.1",
-                                      "@capacitor/core": "^9.2.1",
-                                        "@capacitor-community/text-to-speech": "^9.0.1",
-                                          "dotenv": "^16.4.7",
-                                              "express": "^4.21.2",
-                                                  "helmet": "^8.0.0"
-                                                    },
-                                                      "devDependencies": {
-                                                          "@capacitor/cli": "^9.2.1"
-                                                            }
-                                                            }
+"name": "jarvis-assistant",
+"version": "1.0.0",
+"private": true,
+"type": "module",
+"scripts": {
+"start": "npm run build:web && node server.js",
+"dev": "node --watch server.js",
+"build:web": "esbuild public/app.js --bundle --format=iife --outfile=public/bundle.js"
+},
+"dependencies": {
+"@capacitor/android": "^9.2.1",
+"@capacitor/core": "^9.2.1",
+"@capacitor-community/text-to-speech": "^9.0.1",
+"dotenv": "^16.4.7",
+"esbuild": "^0.25.0",
+"express": "^4.21.2",
+"helmet": "^8.0.0"
+},
+"devDependencies": {
+"@capacitor/cli": "^9.2.1"
+}
+}
