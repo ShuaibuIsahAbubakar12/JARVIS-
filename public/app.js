@@ -1151,6 +1151,8 @@ function initializeJarvis() {
 
   setStatus("STANDBY");
 
+  setVoiceNote("JARVIS BUILD TEST 2026-12-26");
+
   if ($("greeting")) {
     $("greeting").textContent = "Good day. I am JARVIS.";
   }
