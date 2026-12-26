@@ -1,3 +1,4 @@
+import { TextToSpeech } from "@capacitor-community/text-to-speech";
 // ==========================================
 // JARVIS AI ASSISTANT - COMPLETE APP.JS
 // ==========================================
