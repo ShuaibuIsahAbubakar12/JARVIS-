@@ -1103,7 +1103,15 @@ async function checkConnection() {
     const response = await fetch(`${API_BASE}/api/health`);
   
 
-    const data = await response.json();
+    const rawResponse = await response.text();
+
+let data;
+
+try {
+  data = JSON.parse(rawResponse);
+} catch (error) {
+  throw new Error("Health endpoint returned invalid JSON.");
+}
 
     if (!response.ok || data.status !== "ok") {
 
