@@ -28,6 +28,8 @@ jobs:
 
       - name: Install Dependencies
         run: npm install
+      - name: Build JARVIS Web Bundle
+        run: npm run build:web
 
       - name: Sync Capacitor
         run: node node_modules/@capacitor/cli/bin/capacitor sync android
