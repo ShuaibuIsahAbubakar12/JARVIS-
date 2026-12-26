@@ -390,20 +390,26 @@ function scheduleHandsFreeListening() {
 // STOP SPEAKING
 // ==========================================
 
-function stopSpeaking() {
+async function stopSpeaking() {
 
+  // Stop browser voice
   if ("speechSynthesis" in window) {
-
     window.speechSynthesis.cancel();
+  }
 
+  // Stop native Android voice
+  if (Capacitor.isNativePlatform()) {
+    try {
+      await TextToSpeech.stop();
+    } catch (error) {
+      console.error("STOP VOICE ERROR:", error);
+    }
   }
 
   currentSpeech = null;
 
   if (!listening && !isSending) {
-
     setStatus("STANDBY");
-
   }
 
 }
