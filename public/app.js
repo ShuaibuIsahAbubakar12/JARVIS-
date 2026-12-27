@@ -786,12 +786,6 @@ try {
 
     isSending = false;
 
-    if (handsFree) {
-
-      scheduleHandsFreeListening();
-
-    }
-
   }
 
 }
