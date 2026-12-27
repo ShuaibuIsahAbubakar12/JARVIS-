@@ -423,45 +423,28 @@ if ("speechSynthesis" in window) {
 // HANDS-FREE LISTENING CONTROL
 // ==========================================
 
-function startHandsFreeListening() {
+async function startHandsFreeListening() {
 
-  if (!handsFree || !recognition) return;
+  if (!handsFree || listening || isSending) return;
 
-  if (listening || isSending) return;
+  if (Capacitor.isNativePlatform()) {
 
-  if (
-    "speechSynthesis" in window &&
-    (
-      window.speechSynthesis.speaking ||
-      window.speechSynthesis.pending
-    )
-  ) {
-    return;
-  }
+    await startNativeListening();
 
-  try {
+  } else {
 
-    recognition.start();
+    if (!recognition) {
+      setVoiceNote("Browser speech recognition is unavailable.");
+      return;
+    }
 
-  } catch (error) {
-
-    console.log("Listening start:", error.message);
+    try {
+      recognition.start();
+    } catch (error) {
+      console.error("HANDS-FREE START ERROR:", error);
+    }
 
   }
-
-}
-
-function scheduleHandsFreeListening() {
-
-  if (!handsFree) return;
-
-  clearTimeout(restartTimer);
-
-  restartTimer = setTimeout(() => {
-
-    startHandsFreeListening();
-
-  }, 900);
 
 }
 
