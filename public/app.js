@@ -822,7 +822,7 @@ if (form) {
 // VOICE RECOGNITION SETUP
 // ==========================================
 
-const SpeechRecognition =
+const BrowserSpeechRecognition =
 
   window.SpeechRecognition ||
 
