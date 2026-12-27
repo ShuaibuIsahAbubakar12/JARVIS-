@@ -765,7 +765,7 @@ try {
 
     // SPEAK RESPONSE
 
-    speakText(reply);
+    await speakText(reply);
 
   } catch (error) {
 
