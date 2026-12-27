@@ -31,6 +31,84 @@ let lastAssistantReply = "";
 let restartTimer = null;
 
 // ==========================================
+// ANDROID NATIVE SPEECH RECOGNITION
+// ==========================================
+
+async function startNativeListening() {
+
+  if (listening || isSending) return;
+
+  try {
+
+    const available = await SpeechRecognition.available();
+
+    if (!available.available) {
+      setVoiceNote("Android speech recognition is unavailable.");
+      return;
+    }
+
+    let permission = await SpeechRecognition.checkPermissions();
+
+    if (permission.speechRecognition !== "granted") {
+      permission = await SpeechRecognition.requestPermissions();
+    }
+
+    if (permission.speechRecognition !== "granted") {
+      setVoiceNote("Microphone permission was not granted.");
+      return;
+    }
+
+    listening = true;
+    setStatus("LISTENING");
+    setVoiceNote("Listening...");
+
+    const result = await SpeechRecognition.start({
+      language: "en-US",
+      maxResults: 1,
+      partialResults: false,
+      popup: false
+    });
+
+    listening = false;
+
+    const spokenText = result.matches?.[0]?.trim();
+
+    if (spokenText) {
+      if (input) input.value = spokenText;
+      await sendMessage(spokenText);
+    } else {
+      setStatus("STANDBY");
+      setVoiceNote("No speech detected.");
+      if (handsFree) scheduleHandsFreeListening();
+    }
+
+  } catch (error) {
+
+    listening = false;
+
+    console.error("NATIVE SPEECH ERROR:", error);
+
+    setVoiceNote("Android speech error: " + error.message);
+    setStatus("STANDBY");
+
+    if (handsFree) scheduleHandsFreeListening();
+
+  }
+}
+
+
+async function stopNativeListening() {
+
+  try {
+    await SpeechRecognition.stop();
+  } catch (error) {
+    console.error("NATIVE STOP ERROR:", error);
+  }
+
+  listening = false;
+}
+
+// ==========================================
 // REACTOR STATUS
 // ==========================================
 
