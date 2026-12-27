@@ -978,45 +978,47 @@ const voiceButton = $("voiceButton");
 
 if (voiceButton) {
 
-  voiceButton.addEventListener("click", () => {
+  voiceButton.addEventListener("click", async () => {
 
-    if (!recognition) {
-
-      setVoiceNote(
-        "Speech recognition is not supported by this browser."
-      );
-
-      return;
-
-    }
-
-    // ACTIVATE VOICE IS ONE-TIME LISTENING
-
+    // ONE-TIME LISTENING
     handsFree = false;
 
     clearTimeout(restartTimer);
 
     if (listening) {
 
-      recognition.stop();
+      if (Capacitor.isNativePlatform()) {
+        await stopNativeListening();
+      } else if (recognition) {
+        recognition.stop();
+      }
 
       return;
-
     }
 
-    try {
+    if (Capacitor.isNativePlatform()) {
 
-      recognition.start();
+      await startNativeListening();
 
-    } catch (error) {
+    } else {
 
-      console.error("VOICE START ERROR:", error);
+      if (!recognition) {
+        setVoiceNote("Browser speech recognition is unavailable.");
+        return;
+      }
+
+      try {
+        recognition.start();
+      } catch (error) {
+        console.error("VOICE START ERROR:", error);
+      }
 
     }
 
   });
 
 }
+
 
 // ==========================================
 // HANDS-FREE MODE BUTTON
