@@ -1106,10 +1106,12 @@ if (clearButton) {
 
     stopSpeaking();
 
-    if (recognition && listening) {
-
-      recognition.stop();
-
+    if (listening) {
+  if (Capacitor.isNativePlatform()) {
+    stopNativeListening();
+  } else if (recognition) {
+    recognition.stop();
+  }
     }
 
     conversationHistory = [];
