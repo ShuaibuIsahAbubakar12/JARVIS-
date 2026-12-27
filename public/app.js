@@ -828,9 +828,9 @@ const BrowserSpeechRecognition =
 
   window.webkitSpeechRecognition;
 
-if (SpeechRecognition) {
+if (BrowserSpeechRecognition) {
 
-  recognition = new SpeechRecognition();
+  recognition = new BrowserSpeechRecognition();
 
   recognition.lang = "en-US";
 
