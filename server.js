@@ -188,7 +188,6 @@ LIVE WEB SEARCH:
     { type: "browser_search" }
   ],
   tool_choice: "auto",
-  citation_options: "enabled",
   temperature: 0.6,
   max_completion_tokens: 2048
 })
