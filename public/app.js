@@ -157,11 +157,8 @@ function formatMessage(text) {
   let source = String(text ?? "");
 
   source = source.replace(/<br\s*\/?>/gi, "\n");
-  // Remove inline citation markers
-  source = source.replace(
-  /\s*[\[【]\s*\d+\s*†\s*L\d+(?:\s*-\s*L?\d+)?\s*[\]】]/g,
-  ""
-);
+  // Remove all inline citation markers
+source = source.replace(/【[^】]*†[^】]*】|\[[^\]]*†[^\]]*\]/g, "");
   // Add line breaks before numbered sections
   source = source.replace(
     /\s+(?=(?:\d+[.)]\s+)(?:Hardware|Software|What Is|How They Work|Summary|User Action|Software Interpretation|System Call|Hardware Execution|Result)\b)/gi,
