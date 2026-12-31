@@ -639,7 +639,8 @@ function handleSmartCommand(text) {
   .toLowerCase()
   .trim()
   .replace(/[.!?]+$/g, "");
-
+  
+  console.log("SMART COMMAND RECEIVED:", command);
   // STOP SPEAKING
 
   if (
