@@ -34,44 +34,79 @@ let lastAssistantReply = "";
 let restartTimer = null;
 
 // ==========================================
-// OPEN PHONE APPS
+// DYNAMIC PHONE APP DISCOVERY
 // ==========================================
 
-async function openPhoneApp(appName) {
-  const apps = {
-    whatsapp: "com.whatsapp",
-    youtube: "com.google.android.youtube",
-    chrome: "com.android.chrome",
-    gmail: "com.google.android.gm",
-    maps: "com.google.android.apps.maps"
-  };
+let installedAppsCache = [];
 
-  const packageName = apps[String(appName).toLowerCase().trim()];
-
-  if (!packageName) {
-    return "Sorry, I don't support opening that app yet.";
-  }
+async function getInstalledPhoneApps() {
 
   if (!Capacitor.isNativePlatform()) {
-    return "Please use the JARVIS Android app to open phone apps.";
+    return [];
   }
 
   try {
-    const result = await AppLauncher.openUrl({
-      url: packageName
-    });
 
-    if (result.completed) {
-      return `Opening ${appName}.`;
-    }
+    const result = await AppDiscovery.getInstalledApps();
 
-    return `I couldn't open ${appName}.`;
+    installedAppsCache = result.apps || [];
+
+    return installedAppsCache;
+
   } catch (error) {
-    console.error("App launch error:", error);
-    return `Unable to open ${appName}.`;
+
+    console.error("App discovery error:", error);
+
+    return [];
+
   }
 }
 
+
+// ==========================================
+// OPEN ANY DISCOVERED PHONE APP
+// ==========================================
+
+async function openPhoneApp(appName) {
+
+  if (!Capacitor.isNativePlatform()) {
+    return "Please use the JARVIS Android app.";
+  }
+
+  try {
+
+    const requestedName = String(appName)
+      .toLowerCase()
+      .trim();
+
+    const apps = await getInstalledPhoneApps();
+
+    const selectedApp = apps.find(app =>
+      app.name.toLowerCase().trim() === requestedName
+    );
+
+    if (!selectedApp) {
+      return `I couldn't find an installed app named ${appName}.`;
+    }
+
+    const result = await AppLauncher.openUrl({
+      url: selectedApp.packageName
+    });
+
+    if (result.completed) {
+      return `Opening ${selectedApp.name}.`;
+    }
+
+    return `I couldn't open ${selectedApp.name}.`;
+
+  } catch (error) {
+
+    console.error("App launch error:", error);
+
+    return "Something went wrong while opening the app.";
+
+  }
+}
 // ==========================================
 // ANDROID NATIVE SPEECH RECOGNITION
 // ==========================================
