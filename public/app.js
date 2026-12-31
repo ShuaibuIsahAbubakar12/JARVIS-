@@ -1,6 +1,7 @@
 import { TextToSpeech } from "@capacitor-community/text-to-speech";
 import { Capacitor } from "@capacitor/core";
 import { SpeechRecognition } from "@capacitor-community/speech-recognition";
+import { AppLauncher } from "@capacitor/app-launcher";
 // ==========================================
 // JARVIS AI ASSISTANT - COMPLETE APP.JS
 // ==========================================
