@@ -768,6 +768,8 @@ function handleSmartCommand(text) {
 
     const appName = appCommand[1];
 
+    console.log("JARVIS APP COMMAND DETECTED:", appName);
+
     stopSpeaking();
 
     addMessage(`Opening ${appName}...`, "assistant");
