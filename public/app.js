@@ -32,6 +32,45 @@ let lastAssistantReply = "";
 let restartTimer = null;
 
 // ==========================================
+// OPEN PHONE APPS
+// ==========================================
+
+async function openPhoneApp(appName) {
+  const apps = {
+    whatsapp: "com.whatsapp",
+    youtube: "com.google.android.youtube",
+    chrome: "com.android.chrome",
+    gmail: "com.google.android.gm",
+    maps: "com.google.android.apps.maps"
+  };
+
+  const packageName = apps[String(appName).toLowerCase().trim()];
+
+  if (!packageName) {
+    return "Sorry, I don't support opening that app yet.";
+  }
+
+  if (!Capacitor.isNativePlatform()) {
+    return "Please use the JARVIS Android app to open phone apps.";
+  }
+
+  try {
+    const result = await AppLauncher.openUrl({
+      url: packageName
+    });
+
+    if (result.completed) {
+      return `Opening ${appName}.`;
+    }
+
+    return `I couldn't open ${appName}.`;
+  } catch (error) {
+    console.error("App launch error:", error);
+    return `Unable to open ${appName}.`;
+  }
+}
+
+// ==========================================
 // ANDROID NATIVE SPEECH RECOGNITION
 // ==========================================
 
