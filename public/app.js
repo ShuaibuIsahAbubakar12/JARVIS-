@@ -641,6 +641,8 @@ function handleSmartCommand(text) {
   .replace(/[.!?]+$/g, "");
   
   console.log("SMART COMMAND RECEIVED:", command);
+  
+  addMessage("DEBUG: " + command, "assistant");
   // STOP SPEAKING
 
   if (
