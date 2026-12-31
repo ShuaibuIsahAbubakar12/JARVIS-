@@ -803,7 +803,13 @@ async function sendMessage(text) {
 
   if (!text || !text.trim() || isSending) return;
 
-  if (handleSmartCommand(text)) return;
+console.log("SEND MESSAGE:", text);
+
+const commandHandled = handleSmartCommand(text);
+
+console.log("COMMAND HANDLED:", commandHandled);
+
+if (commandHandled) return;
 
   isSending = true;
 
