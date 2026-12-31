@@ -7,10 +7,18 @@
 
     <!-- Speech Recognition Service -->
     <queries>
-        <intent>
-            <action android:name="android.speech.RecognitionService" />
-        </intent>
-    </queries>
+
+    <package android:name="com.whatsapp" />
+    <package android:name="com.google.android.youtube" />
+    <package android:name="com.android.chrome" />
+    <package android:name="com.google.android.gm" />
+    <package android:name="com.google.android.apps.maps" />
+
+    <intent>
+        <action android:name="android.speech.RecognitionService" />
+    </intent>
+
+</queries>
 
     <application
         android:allowBackup="true"
