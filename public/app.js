@@ -755,6 +755,34 @@ function handleSmartCommand(text) {
 
   }
 
+  // OPEN PHONE APPS
+
+  const appCommand = command.match(
+    /^(?:jarvis[,\s]*)?(?:please\s+)?open\s+(whatsapp|youtube|chrome|gmail|maps)$/
+  );
+
+  if (appCommand) {
+
+    const appName = appCommand[1];
+
+    stopSpeaking();
+
+    addMessage(`Opening ${appName}...`, "assistant");
+
+    openPhoneApp(appName).then((reply) => {
+
+      lastAssistantReply = reply;
+
+      addMessage(reply, "assistant");
+
+      speakText(reply);
+
+    });
+
+    return true;
+
+  }
+  
   return false;
 
 }
