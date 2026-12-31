@@ -7,8 +7,11 @@ import com.getcapacitor.BridgeActivity;
 public class MainActivity extends BridgeActivity {
 
     @Override
-    protected void onCreate(Bundle savedInstanceState) {
+    public void onCreate(Bundle savedInstanceState) {
+        registerPlugin(AppDiscoveryPlugin.class);
+
         super.onCreate(savedInstanceState);
+
         EdgeToEdge.enable(this);
     }
 }
