@@ -683,9 +683,10 @@ async function speakText(text) {
 
 function handleSmartCommand(text) {
 
-  const command = text
+  const command = String(text)
   .toLowerCase()
   .trim()
+  .replace(/\s+/g, " ")
   .replace(/[.!?]+$/g, "");
   
   // STOP SPEAKING
