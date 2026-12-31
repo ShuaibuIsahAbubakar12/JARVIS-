@@ -640,9 +640,6 @@ function handleSmartCommand(text) {
   .trim()
   .replace(/[.!?]+$/g, "");
   
-  console.log("SMART COMMAND RECEIVED:", command);
-  addMessage("DEBUG RECEIVED: " + command, "assistant");
-  addMessage("DEBUG: " + command, "assistant");
   // STOP SPEAKING
 
   if (
@@ -770,8 +767,6 @@ function handleSmartCommand(text) {
   if (appCommand) {
 
     const appName = appCommand[1];
-
-    console.log("JARVIS APP COMMAND DETECTED:", appName);
 
     stopSpeaking();
 
