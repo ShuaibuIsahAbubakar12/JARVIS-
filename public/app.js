@@ -2,6 +2,7 @@ import { TextToSpeech } from "@capacitor-community/text-to-speech";
 import { Capacitor, registerPlugin } from "@capacitor/core";
 import { SpeechRecognition } from "@capacitor-community/speech-recognition";
 import { AppLauncher } from "@capacitor/app-launcher";
+
 const AppDiscovery = registerPlugin("AppDiscovery");
 // ==========================================
 // JARVIS AI ASSISTANT - COMPLETE APP.JS
