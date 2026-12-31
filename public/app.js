@@ -795,15 +795,17 @@ function handleSmartCommand(text) {
 
   }
 
-  // OPEN PHONE APPS
+  // OPEN PHONE APPS DYNAMICALLY
 
   const appCommand = command.match(
-    /^(?:jarvis[,\s]*)?(?:please\s+)?open\s+(whatsapp|youtube|chrome|gmail|maps)$/
+    /^(?:jarvis[,\s]*)?(?:please\s+)?open\s+(.+)$/
   );
 
   if (appCommand) {
 
-    const appName = appCommand[1];
+    const appName = appCommand[1]
+      .trim()
+      .replace(/[.!?]+$/g, "");
 
     stopSpeaking();
 
@@ -822,7 +824,7 @@ function handleSmartCommand(text) {
     return true;
 
   }
-  
+
   return false;
 
 }
