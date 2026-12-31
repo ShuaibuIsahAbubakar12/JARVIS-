@@ -62,7 +62,6 @@ async function getInstalledPhoneApps() {
   }
 }
 
-
 // ==========================================
 // OPEN ANY DISCOVERED PHONE APP
 // ==========================================
@@ -81,9 +80,20 @@ async function openPhoneApp(appName) {
 
     const apps = await getInstalledPhoneApps();
 
-    const selectedApp = apps.find(app =>
+    let selectedApp = apps.find(app =>
       app.name.toLowerCase().trim() === requestedName
     );
+
+    // ANDROID SETTINGS FALLBACK
+    if (
+      !selectedApp &&
+      ["settings", "phone settings", "device settings"].includes(requestedName)
+    ) {
+      selectedApp = {
+        name: "Settings",
+        packageName: "com.android.settings"
+      };
+    }
 
     if (!selectedApp) {
       return `I couldn't find an installed app named ${appName}.`;
@@ -107,6 +117,7 @@ async function openPhoneApp(appName) {
 
   }
 }
+
 // ==========================================
 // ANDROID NATIVE SPEECH RECOGNITION
 // ==========================================
