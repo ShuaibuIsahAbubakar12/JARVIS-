@@ -811,6 +811,7 @@ function handleSmartCommand(text) {
   const appCommand = command.match(
     /^(?:jarvis[,\s]*)?(?:please\s+)?open\s+(.+)$/
   );
+  console.log("APP COMMAND MATCH:", appCommand);
 
   if (appCommand) {
 
