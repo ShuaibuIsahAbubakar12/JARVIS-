@@ -706,9 +706,10 @@ function handleSmartCommand(text) {
   .replace(/\s+/g, " ")
   .replace(/[.!?]+$/g, "");
 
-setVoiceNote(
-  "RECEIVED: " + JSON.stringify(text) +
-  " | NORMALIZED: " + JSON.stringify(command)
+addMessage(
+  "COMMAND RECEIVED: " + JSON.stringify(text) +
+  " | NORMALIZED: " + JSON.stringify(command),
+  "assistant"
 );
   
   // STOP SPEAKING
