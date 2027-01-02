@@ -807,8 +807,7 @@ function handleSmartCommand(text) {
   }
 
   // OPEN PHONE APPS DYNAMICALLY
-  console.log("JARVIS COMMAND CHECK:", command);
-  const appCommand = command.match(
+ const appCommand = command.match(
     /^(?:jarvis[,\s]*)?(?:please\s+)?open\s+(.+)$/
   );
   addMessage(
