@@ -701,12 +701,13 @@ async function speakText(text) {
 function handleSmartCommand(text) {
 
   const command = String(text)
-  console.log("JARVIS RECEIVED COMMAND:", JSON.stringify(text));
-  console.log("JARVIS NORMALIZED COMMAND:", JSON.stringify(command));
   .toLowerCase()
   .trim()
   .replace(/\s+/g, " ")
   .replace(/[.!?]+$/g, "");
+
+console.log("JARVIS RECEIVED COMMAND:", JSON.stringify(text));
+console.log("JARVIS NORMALIZED COMMAND:", JSON.stringify(command));
   
   // STOP SPEAKING
 
