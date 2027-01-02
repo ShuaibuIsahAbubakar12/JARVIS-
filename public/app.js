@@ -827,11 +827,6 @@ function handleSmartCommand(text) {
  const appCommand = command.match(
   /^(?:jarvis[,\s]*)?(?:please\s+)?(?:open|launch|start)\s+(.+)$/
 );
-  addMessage(
-  "COMMAND TEST: " + (appCommand ? "MATCHED" : "NOT MATCHED"),
-  "assistant"
-);
-  console.log("APP COMMAND MATCH:", appCommand);
 
   if (appCommand) {
 
