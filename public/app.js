@@ -825,8 +825,8 @@ function handleSmartCommand(text) {
 
   // OPEN PHONE APPS DYNAMICALLY
  const appCommand = command.match(
-    /^(?:jarvis[,\s]*)?(?:please\s+)?open\s+(.+)$/
-  );
+  /^(?:jarvis[,\s]*)?(?:please\s+)?(?:open|launch|start)\s+(.+)$/
+);
   addMessage(
   "COMMAND TEST: " + (appCommand ? "MATCHED" : "NOT MATCHED"),
   "assistant"
