@@ -61,4 +61,23 @@ public class AppDiscoveryPlugin extends Plugin {
             );
         }
     }
+
+    // OPEN ANDROID SETTINGS
+    @PluginMethod
+    public void openSettings(PluginCall call) {
+        try {
+            Intent intent = new Intent(
+                android.provider.Settings.ACTION_SETTINGS
+            );
+
+            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            getContext().startActivity(intent);
+
+            call.resolve();
+
+        } catch (Exception error) {
+            call.reject("Unable to open Android Settings", error);
+        }
+    }
+
 }
