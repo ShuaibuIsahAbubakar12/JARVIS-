@@ -754,7 +754,7 @@ function handleSmartCommand(text) {
 
     addMessage(reply, "assistant");
 
-    speakText(reply);qqqqq
+    speakText(reply);
     return true;
 
   }
