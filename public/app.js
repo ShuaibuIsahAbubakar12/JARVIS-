@@ -706,8 +706,10 @@ function handleSmartCommand(text) {
   .replace(/\s+/g, " ")
   .replace(/[.!?]+$/g, "");
 
-console.log("JARVIS RECEIVED COMMAND:", JSON.stringify(text));
-console.log("JARVIS NORMALIZED COMMAND:", JSON.stringify(command));
+setVoiceNote(
+  "RECEIVED: " + JSON.stringify(text) +
+  " | NORMALIZED: " + JSON.stringify(command)
+);
   
   // STOP SPEAKING
 
