@@ -822,12 +822,11 @@ function handleSmartCommand(text) {
     return true;
 
   }
-
-  // OPEN PHONE APPS DYNAMICALLY
- const appCommand = command.match(
-  /^(?:jarvis[,\s]*)?(?:please\s+)?(?:open|launch|start)\s+(.+)$/
+  
+// OPEN PHONE APPS DYNAMICALLY
+const appCommand = command.match(
+  /^(?:(?:hey|hello)\s+)?(?:jarvis[,\s]*)?(?:please\s+)?(?:open|launch|start)\s+(.+)$/
 );
-
   if (appCommand) {
 
     const appName = appCommand[1]
