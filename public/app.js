@@ -63,7 +63,7 @@ async function getInstalledPhoneApps() {
 }
 
 // ==========================================
-// OPEN ANY DISCOVERED PHONE APP
+// SMART PHONE APP RECOGNITION
 // ==========================================
 
 async function openPhoneApp(appName) {
@@ -74,11 +74,16 @@ async function openPhoneApp(appName) {
 
   try {
 
+    // NORMALIZE APP NAME
     const requestedName = String(appName)
       .toLowerCase()
+      .trim()
+      .replace(/[.!?]+$/g, "")
+      .replace(/\b(my|the|app|application|please)\b/g, "")
+      .replace(/\s+/g, " ")
       .trim();
 
-    // OPEN ANDROID SETTINGS NATIVELY
+    // OPEN ANDROID SETTINGS
     if (
       ["settings", "phone settings", "device settings"]
         .includes(requestedName)
@@ -90,14 +95,27 @@ async function openPhoneApp(appName) {
     // DISCOVER INSTALLED APPS
     const apps = await getInstalledPhoneApps();
 
-    const selectedApp = apps.find(app =>
+    // EXACT MATCH FIRST
+    let selectedApp = apps.find(app =>
       app.name.toLowerCase().trim() === requestedName
     );
+
+    // PARTIAL MATCH SECOND
+    if (!selectedApp) {
+      const matches = apps.filter(app =>
+        app.name.toLowerCase().trim().includes(requestedName)
+      );
+
+      if (matches.length === 1) {
+        selectedApp = matches[0];
+      }
+    }
 
     if (!selectedApp) {
       return `I couldn't find an installed app named ${appName}.`;
     }
 
+    // OPEN SELECTED APP
     const result = await AppLauncher.openUrl({
       url: selectedApp.packageName
     });
@@ -116,7 +134,6 @@ async function openPhoneApp(appName) {
 
   }
 }
-
 
 // ==========================================
 // ANDROID NATIVE SPEECH RECOGNITION
